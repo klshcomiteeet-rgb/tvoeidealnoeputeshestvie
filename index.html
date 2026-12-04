@@ -416,23 +416,50 @@
     </section>
 
 
-    <!-- ОТЗЫВЫ -->
-    <section class="reviews section" id="reviews">
+   
+<!-- ОТЗЫВЫ -->
+<section class="reviews section" id="reviews">
 
-      <div class="section-heading">
-        <span class="section-label">СЛОВА, КОТОРЫЕ ВДОХНОВЛЯЮТ</span>
-        <h2>Отзывы <span>путешественников</span></h2>
-        <p>
-          Впечатления и тёплые слова участников наших поездок.
-        </p>
-      </div>
+  <div class="section-heading">
+    <span class="section-label">СЛОВА, КОТОРЫЕ ВДОХНОВЛЯЮТ</span>
+    <h2>Отзывы <span>путешественников</span></h2>
+    <p>
+      Впечатления и тёплые слова участников наших поездок.
+    </p>
+  </div>
 
+  <div class="reviews-container" id="reviews-container">
+    <p>Загружаем отзывы...</p>
+  </div>
 
-      <div class="reviews-container" id="reviews-container">
-        <!-- Опубликованные отзывы появятся здесь -->
-      </div>
+  <div class="review-form-wrapper">
+    <h3>Поделитесь впечатлениями</h3>
+    <p>Расскажите о своей поездке — ваш отзыв появится после проверки.</p>
 
-    </section>
+    <form id="review-form">
+      <input
+        type="text"
+        id="review-name"
+        placeholder="Ваше имя"
+        maxlength="60"
+        required
+      >
+
+      <textarea
+        id="review-content"
+        placeholder="Ваш отзыв о путешествии..."
+        maxlength="2000"
+        rows="5"
+        required
+      ></textarea>
+
+      <button type="submit">Отправить отзыв</button>
+      <p id="review-message" aria-live="polite"></p>
+    </form>
+  </div>
+
+</section>
+
 
 
     <!-- КОНТАКТЫ -->
