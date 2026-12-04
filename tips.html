@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Советы путешественникам — Твоё идеальное путешествие</title>
   <link rel="stylesheet" href="style.css">
+
   <style>
     .tips-page {
       min-height: 100vh;
@@ -81,6 +82,34 @@
       font-size: 20px;
     }
 
+    .tips-results {
+      margin-top: 45px;
+    }
+
+    .tips-results h2 {
+      color: #456b80;
+      margin-bottom: 20px;
+    }
+
+    .tip-article {
+      padding: 25px;
+      margin-bottom: 18px;
+      border-radius: 20px;
+      background: rgba(255,255,255,.8);
+      box-shadow: 0 10px 35px rgba(90,130,150,.08);
+    }
+
+    .tip-article h3 {
+      color: #527d91;
+      margin-top: 0;
+    }
+
+    .tip-article p {
+      color: #71858e;
+      line-height: 1.8;
+      white-space: pre-wrap;
+    }
+
     @media (max-width: 650px) {
       .tips-page {
         padding: 30px 15px 60px;
@@ -92,6 +121,7 @@
     }
   </style>
 </head>
+
 <body>
   <main class="tips-page">
     <div class="tips-inner">
@@ -104,118 +134,114 @@
       </header>
 
       <div class="tips-grid">
-
-        <a class="tip-category" href="#preparation" data-category="preparation">
+        <a class="tip-category" href="?category=preparation">
           <h2>Подготовка к путешествию</h2>
           <p>Документы, сборы, планирование маршрута и подготовка к поездке.</p>
           <span class="tip-arrow">→</span>
         </a>
 
-        <a class="tip-category" href="#road" data-category="road">
+        <a class="tip-category" href="?category=road">
           <h2>Комфортная дорога</h2>
           <p>Как сделать перелёт, поездку или длительную дорогу удобнее.</p>
           <span class="tip-arrow">→</span>
         </a>
 
-        <a class="tip-category" href="#accommodation" data-category="accommodation">
+        <a class="tip-category" href="?category=accommodation">
           <h2>Отдых и проживание</h2>
           <p>Выбор жилья, организация отдыха и полезные мелочи.</p>
           <span class="tip-arrow">→</span>
         </a>
 
-        <a class="tip-category" href="#safety" data-category="safety">
+        <a class="tip-category" href="?category=safety">
           <h2>Безопасность и здоровье</h2>
           <p>Важные правила, которые стоит учитывать в путешествии.</p>
           <span class="tip-arrow">→</span>
         </a>
 
-        <a class="tip-category" href="#family" data-category="family">
+        <a class="tip-category" href="?category=family">
           <h2>Путешествия с детьми и компанией</h2>
           <p>Как учитывать интересы всех участников поездки.</p>
           <span class="tip-arrow">→</span>
         </a>
 
-        <a class="tip-category" href="#anastasia" data-category="anastasia">
+        <a class="tip-category" href="?category=anastasia">
           <h2>Советы от Анастасии</h2>
           <p>Личный опыт, наблюдения и рекомендации Анастасии.</p>
           <span class="tip-arrow">→</span>
         </a>
-
       </div>
+
+      <section class="tips-results" id="tips-container"></section>
+
     </div>
   </main>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase.js"></script>
+  <script src="supabase.js"></script>
 
-<script>
-const db = window.supabaseClient;
+  <script>
+    const db = window.supabaseClient;
 
-function escapeText(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[char]);
-}
+    function escapeText(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[char]);
+    }
 
-const categoryNames = {
-  preparation: "Подготовка к путешествию",
-  road: "Комфортная дорога",
-  accommodation: "Отдых и проживание",
-  safety: "Безопасность и здоровье",
-  family: "Путешествия с детьми и компанией",
-  anastasia: "Советы от Анастасии"
-};
+    const categoryNames = {
+      preparation: "Подготовка к путешествию",
+      road: "Комфортная дорога",
+      accommodation: "Отдых и проживание",
+      safety: "Безопасность и здоровье",
+      family: "Путешествия с детьми и компанией",
+      anastasia: "Советы от Анастасии"
+    };
 
-async function showTips() {
-  const params = new URLSearchParams(window.location.search);
-  const category = params.get("category");
-  const container = document.getElementById("tips-container");
+    async function showTips() {
+      const category = new URLSearchParams(window.location.search).get("category");
+      const container = document.getElementById("tips-container");
 
-  if (!container) return;
+      if (!categoryNames[category]) return;
 
-  if (!categoryNames[category]) {
-    container.innerHTML = "<p>Выберите категорию советов.</p>";
-    return;
-  }
+      container.innerHTML = "<p>Загружаем советы...</p>";
 
-  container.innerHTML = "<p>Загружаем советы...</p>";
+      const { data: tips, error } = await db
+        .from("tips")
+        .select("*")
+        .eq("category", category)
+        .eq("status", "published")
+        .order("sort_order", { ascending: true });
 
-  const { data: tips, error } = await db
-    .from("tips")
-    .select("*")
-    .eq("category", category)
-    .eq("status", "published")
-    .order("sort_order", { ascending: true });
+      if (error) {
+        console.error(error);
+        container.innerHTML = "<p>Не удалось загрузить советы.</p>";
+        return;
+      }
 
-  if (error) {
-    console.error(error);
-    container.innerHTML = "<p>Не удалось загрузить советы.</p>";
-    return;
-  }
+      if (!tips.length) {
+        container.innerHTML = `
+          <h2>${escapeText(categoryNames[category])}</h2>
+          <p>В этой категории пока нет опубликованных советов.</p>
+        `;
+        return;
+      }
 
-  if (!tips.length) {
-    container.innerHTML = "<p>В этой категории пока нет опубликованных советов.</p>";
-    return;
-  }
+      container.innerHTML = `
+        <h2>${escapeText(categoryNames[category])}</h2>
+        ${tips.map(tip => `
+          <article class="tip-article">
+            <h3>${escapeText(tip.title)}</h3>
+            <p>${escapeText(tip.content)}</p>
+          </article>
+        `).join("")}
+      `;
+    }
 
-  container.innerHTML = `
-    <h2>${escapeText(categoryNames[category])}</h2>
-    ${tips.map(tip => `
-      <article class="tour-category" style="margin-top:20px">
-        <h3>${escapeText(tip.title)}</h3>
-        <p>${escapeText(tip.content).replace(/\n/g, "<br>")}</p>
-      </article>
-    `).join("")}
-  `;
-}
-
-showTips();
-</script>
-
+    showTips();
+  </script>
 </body>
 </html>
