@@ -1,0 +1,522 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Твоё идеальное путешествие</title>
+
+  <meta name="description" content="Путешествия, отдых и яркие впечатления. Твоё идеальное путешествие вместе с Анастасией.">
+
+  <meta name="theme-color" content="#eaf4f8">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- ОБЛАЧНЫЙ ФОН -->
+  <div class="sky-background" aria-hidden="true">
+    <div class="cloud cloud-one"></div>
+    <div class="cloud cloud-two"></div>
+    <div class="cloud cloud-three"></div>
+  </div>
+
+  <!-- САМОЛЁТИК -->
+  <div class="flying-plane" aria-hidden="true">
+    <span class="plane-trail"></span>
+    <span class="plane-icon">✈</span>
+  </div>
+
+
+  <!-- ШАПКА -->
+  <header class="header">
+
+    <a href="#home" class="logo">
+      <span class="logo-small">путешествия с удовольствием</span>
+      <span class="logo-name">Твоё идеальное путешествие</span>
+    </a>
+
+    <button class="menu-toggle" id="menu-toggle" aria-label="Открыть меню">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+    <nav class="navigation" id="navigation">
+      <a href="#home">Главная</a>
+      <a href="#tours">Путешествия</a>
+      <a href="#places">Наши поездки</a>
+      <a href="#individual">Индивидуальные туры</a>
+      <a href="#tips">Советы</a>
+      <a href="#reviews">Отзывы</a>
+      <a href="#contacts">Контакты</a>
+    </nav>
+
+  </header>
+
+
+  <main>
+
+    <!-- ГЛАВНЫЙ ЭКРАН -->
+    <section class="hero section" id="home">
+
+      <div class="hero-content">
+
+        <div class="eyebrow">
+          <span class="eyebrow-line"></span>
+          ПУТЕШЕСТВИЯ · ВПЕЧАТЛЕНИЯ · ОТДЫХ
+        </div>
+
+        <h1>
+          Твоё идеальное
+          <span>путешествие</span>
+        </h1>
+
+        <p class="hero-description">
+          Открывайте новые места, наслаждайтесь моментами
+          и создавайте воспоминания, к которым захочется возвращаться.
+        </p>
+
+        <div class="hero-buttons">
+          <a href="#tours" class="button button-primary">
+            Выбрать путешествие
+          </a>
+
+          <a href="#about" class="button button-light">
+            Познакомиться
+          </a>
+        </div>
+
+        <div class="hero-note">
+          <span class="hero-note-line"></span>
+          Мир намного ближе, чем кажется
+        </div>
+
+      </div>
+
+
+      <div class="hero-photo-wrapper">
+
+        <div class="hero-photo-decoration"></div>
+
+        <img
+          src="assets/anastasia.jpg"
+          alt="Анастасия — организатор путешествий"
+          class="hero-photo"
+        >
+
+        <div class="photo-caption">
+          <span class="photo-caption-small">ваш проводник в мир путешествий</span>
+          <span class="photo-caption-name">Анастасия</span>
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- О НАСТЕ -->
+    <section class="about section" id="about">
+
+      <div class="section-heading">
+        <span class="section-label">ДАВАЙТЕ ЗНАКОМИТЬСЯ</span>
+        <h2>Путешествия начинаются <span>с мечты</span></h2>
+      </div>
+
+      <div class="about-content">
+
+        <div class="about-mark">
+          <span>«</span>
+        </div>
+
+        <div class="about-text">
+          <h3>Здравствуйте, я Анастасия!</h3>
+
+          <p>
+            Я приглашаю вас открывать новые места, знакомиться
+            с интересными людьми и наполнять жизнь яркими впечатлениями.
+          </p>
+
+          <p>
+            Здесь собраны путешествия для девушек, мам с детьми
+            и тех, кто хочет провести время по-особенному.
+          </p>
+
+          <p>
+            Давайте вместе найдём ваше идеальное путешествие!
+          </p>
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ПРЕДСТОЯЩИЕ ПУТЕШЕСТВИЯ -->
+    <section class="tours section" id="tours">
+
+      <div class="section-heading">
+        <span class="section-label">ВРЕМЯ ОТКРЫВАТЬ НОВОЕ</span>
+        <h2>Предстоящие <span>путешествия</span></h2>
+        <p>
+          Выберите формат отдыха, который подходит именно вам.
+        </p>
+      </div>
+
+
+      <div class="tour-category-grid">
+
+        <!-- ДЛЯ ДЕВУШЕК -->
+        <a
+          href="tours.html?category=women"
+          class="tour-category-card women-card"
+        >
+
+          <div class="category-number">01</div>
+
+          <div class="category-content">
+            <span class="category-kicker">ОТДЫХ И ВПЕЧАТЛЕНИЯ</span>
+
+            <h3>Для девушек</h3>
+
+            <p>
+              Новые знакомства, красивые места,
+              приятная компания и время для себя.
+            </p>
+
+            <span class="category-link">
+              Смотреть путешествия <span>↗</span>
+            </span>
+          </div>
+
+          <div class="category-decoration">✧</div>
+
+        </a>
+
+
+        <!-- ДЛЯ МАМ С ДЕТЬМИ -->
+        <a
+          href="tours.html?category=mothers"
+          class="tour-category-card family-card"
+        >
+
+          <div class="category-number">02</div>
+
+          <div class="category-content">
+            <span class="category-kicker">ВРЕМЯ ВМЕСТЕ</span>
+
+            <h3>Для мам с детьми</h3>
+
+            <p>
+              Совместные открытия, интересные маршруты
+              и незабываемые семейные впечатления.
+            </p>
+
+            <span class="category-age">
+              Для детей от 7 до 17 лет
+            </span>
+
+            <span class="category-link">
+              Смотреть путешествия <span>↗</span>
+            </span>
+          </div>
+
+          <div class="category-decoration">✧</div>
+
+        </a>
+
+      </div>
+
+    </section>
+
+
+    <!-- ГДЕ УЖЕ БЫЛИ -->
+    <section class="places section" id="places">
+
+      <div class="section-heading">
+        <span class="section-label">ВОСПОМИНАНИЯ, КОТОРЫЕ ОСТАЮТСЯ</span>
+        <h2>Места, где <span>уже были</span></h2>
+        <p>
+          В каждом путешествии своя история.
+          Здесь собраны наши прошлые поездки.
+        </p>
+      </div>
+
+
+      <div class="past-category-grid">
+
+        <a
+          href="past-tours.html?category=adults"
+          class="past-category-card"
+        >
+          <span class="past-icon">✧</span>
+          <h3>Взрослые путешествия</h3>
+          <p>Впечатления, маршруты и воспоминания.</p>
+          <span class="past-link">Посмотреть поездки ↗</span>
+        </a>
+
+
+        <a
+          href="past-tours.html?category=children"
+          class="past-category-card"
+        >
+          <span class="past-icon">☁</span>
+          <h3>Детские путешествия</h3>
+          <p>Маленькие открытия и большие впечатления.</p>
+          <span class="past-link">Посмотреть поездки ↗</span>
+        </a>
+
+      </div>
+
+    </section>
+
+
+    <!-- ИНДИВИДУАЛЬНЫЕ ПУТЕШЕСТВИЯ -->
+    <section class="individual section" id="individual">
+
+      <div class="individual-content">
+
+        <span class="section-label">ВАША ИДЕЯ — НАШ МАРШРУТ</span>
+
+        <h2>
+          Индивидуальные
+          <span>путешествия</span>
+        </h2>
+
+        <p>
+          Хотите отправиться в поездку по собственному маршруту
+          или подобрать отдых под свои пожелания?
+        </p>
+
+        <p>
+          Расскажите о своих идеях — обсудим возможности
+          организации индивидуального путешествия.
+        </p>
+
+        <a
+          href="https://t.me/AnastasiiaDmitriievna"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="button button-primary"
+        >
+          Обсудить путешествие
+        </a>
+
+      </div>
+
+      <div class="individual-decoration">
+        <span class="sun-circle"></span>
+        <span class="individual-star">✧</span>
+      </div>
+
+    </section>
+
+
+    <!-- СОВЕТЫ -->
+    <section class="tips section" id="tips">
+
+      <div class="section-heading">
+        <span class="section-label">ПОЛЕЗНО ЗНАТЬ ПЕРЕД ДОРОГОЙ</span>
+        <h2>Советы <span>путешественникам</span></h2>
+        <p>
+          Небольшие рекомендации, которые помогут
+          подготовиться к поездке и сделать отдых комфортнее.
+        </p>
+      </div>
+
+
+      <div class="tips-grid" id="tips-grid">
+
+        <!-- 1 -->
+        <a href="tips.html?category=preparation" class="tip-card">
+          <span class="tip-number">01</span>
+          <span class="tip-icon">✧</span>
+          <h3>Подготовка к путешествию</h3>
+          <p>
+            Чемодан, документы, планирование маршрута
+            и подготовка к отпуску.
+          </p>
+          <span class="tip-link">Читать советы ↗</span>
+        </a>
+
+
+        <!-- 2 -->
+        <a href="tips.html?category=road" class="tip-card">
+          <span class="tip-number">02</span>
+          <span class="tip-icon">✈</span>
+          <h3>Комфортная дорога</h3>
+          <p>
+            Полёты, пересадки, длительные поездки
+            и полезные мелочи в пути.
+          </p>
+          <span class="tip-link">Читать советы ↗</span>
+        </a>
+
+
+        <!-- 3 -->
+        <a href="tips.html?category=accommodation" class="tip-card">
+          <span class="tip-number">03</span>
+          <span class="tip-icon">☼</span>
+          <h3>Отдых и проживание</h3>
+          <p>
+            Выбор отеля, бронирование, питание
+            и планирование отдыха.
+          </p>
+          <span class="tip-link">Читать советы ↗</span>
+        </a>
+
+
+        <!-- 4 -->
+        <a href="tips.html?category=safety" class="tip-card">
+          <span class="tip-number">04</span>
+          <span class="tip-icon">♡</span>
+          <h3>Безопасность и здоровье</h3>
+          <p>
+            Документы, страховка, здоровье
+            и важные правила в поездке.
+          </p>
+          <span class="tip-link">Читать советы ↗</span>
+        </a>
+
+
+        <!-- 5 -->
+        <a href="tips.html?category=family" class="tip-card">
+          <span class="tip-number">05</span>
+          <span class="tip-icon">☁</span>
+          <h3>Путешествия с детьми и компанией</h3>
+          <p>
+            Семейные поездки, отдых с детьми
+            и путешествия вместе.
+          </p>
+          <span class="tip-link">Читать советы ↗</span>
+        </a>
+
+
+        <!-- 6 -->
+        <a href="tips.html?category=anastasia" class="tip-card tip-card-special">
+          <span class="tip-number">06</span>
+          <span class="tip-icon">✿</span>
+          <h3>Советы от Анастасии</h3>
+          <p>
+            Личные рекомендации, находки
+            и опыт путешествий.
+          </p>
+          <span class="tip-link">Читать советы ↗</span>
+        </a>
+
+      </div>
+
+    </section>
+
+
+    <!-- ОТЗЫВЫ -->
+    <section class="reviews section" id="reviews">
+
+      <div class="section-heading">
+        <span class="section-label">СЛОВА, КОТОРЫЕ ВДОХНОВЛЯЮТ</span>
+        <h2>Отзывы <span>путешественников</span></h2>
+        <p>
+          Впечатления и тёплые слова участников наших поездок.
+        </p>
+      </div>
+
+
+      <div class="reviews-container" id="reviews-container">
+        <!-- Опубликованные отзывы появятся здесь -->
+      </div>
+
+    </section>
+
+
+    <!-- КОНТАКТЫ -->
+    <section class="contacts section" id="contacts">
+
+      <div class="contacts-content">
+
+        <span class="section-label">БУДЕМ НА СВЯЗИ</span>
+
+        <h2>
+          Ваше следующее путешествие
+          <span>начинается здесь</span>
+        </h2>
+
+        <p>
+          Подписывайтесь на Telegram-канал,
+          следите за новыми поездками и задавайте вопросы.
+        </p>
+
+        <div class="contacts-buttons">
+
+          <a
+            href="https://t.me/tvoe_idealnoe_puteshestvie"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="button button-primary"
+          >
+            Telegram-канал
+          </a>
+
+          <a
+            href="https://t.me/AnastasiiaDmitriievna"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="button button-light"
+          >
+            Написать Анастасии
+          </a>
+
+        </div>
+
+      </div>
+
+      <div class="contacts-decoration">
+        <span>the world is waiting</span>
+        <span class="contacts-star">✧</span>
+      </div>
+
+    </section>
+
+  </main>
+
+
+  <!-- ПОДВАЛ -->
+  <footer class="footer">
+
+    <a href="#home" class="footer-logo">
+      Твоё идеальное путешествие
+    </a>
+
+    <p>
+      Путешествуйте с удовольствием и собирайте впечатления.
+    </p>
+
+    <div class="footer-links">
+      <a href="https://t.me/tvoe_idealnoe_puteshestvie"
+         target="_blank"
+         rel="noopener noreferrer">
+        Telegram
+      </a>
+
+      <a href="#home">Наверх ↑</a>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© <span id="current-year">2026</span> Твоё идеальное путешествие</span>
+      <span>Создано с любовью к путешествиям</span>
+    </div>
+
+  </footer>
+
+
+  <!-- СКРИПТЫ -->
+  <script src="script.js"></script>
+
+</body>
+</html>
