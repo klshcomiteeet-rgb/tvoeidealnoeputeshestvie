@@ -1,0 +1,201 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Вход в управление — Твоё идеальное путешествие</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(145deg, #dceef4, #f5eee2);
+      color: #456b80;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 430px;
+      padding: 42px 32px;
+      border-radius: 28px;
+      background: rgba(255,255,255,.82);
+      box-shadow: 0 20px 60px rgba(80,120,145,.13);
+      text-align: center;
+    }
+
+    .login-icon {
+      font-size: 38px;
+      margin-bottom: 15px;
+    }
+
+    h1 {
+      font-size: 27px;
+      margin: 0 0 12px;
+      color: #456b80;
+    }
+
+    .subtitle {
+      color: #8299a3;
+      line-height: 1.6;
+      margin-bottom: 30px;
+    }
+
+    input {
+      display: block;
+      width: 100%;
+      padding: 15px;
+      margin-bottom: 15px;
+      border: 1px solid #dce8eb;
+      border-radius: 13px;
+      background: #f8fbfb;
+      font-size: 15px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #8eb6c5;
+    }
+
+    button {
+      width: 100%;
+      padding: 16px;
+      margin-top: 8px;
+      border: none;
+      border-radius: 14px;
+      background: #789eae;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    button:hover {
+      background: #63899a;
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    .message {
+      min-height: 22px;
+      margin-top: 18px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #a45d62;
+    }
+
+    .back {
+      display: inline-block;
+      margin-top: 24px;
+      color: #789eae;
+      text-decoration: none;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="login-card">
+    <div class="login-icon">✈</div>
+
+    <h1>Панель управления</h1>
+
+    <p class="subtitle">
+      Добро пожаловать! Войдите, чтобы управлять путешествиями и содержанием сайта.
+    </p>
+
+    <form id="login-form">
+      <input
+        type="email"
+        id="email"
+        placeholder="Электронная почта"
+        autocomplete="username"
+        required
+      >
+
+      <input
+        type="password"
+        id="password"
+        placeholder="Пароль"
+        autocomplete="current-password"
+        required
+      >
+
+      <button type="submit" id="login-button">
+        Войти
+      </button>
+    </form>
+
+    <div class="message" id="message" role="status"></div>
+
+    <a class="back" href="index.html">← Вернуться на сайт</a>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+
+  <script>
+    const form = document.getElementById("login-form");
+    const button = document.getElementById("login-button");
+    const message = document.getElementById("message");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      button.disabled = true;
+      button.textContent = "Проверяем...";
+      message.textContent = "";
+
+      try {
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+
+        const { data, error } =
+          await window.supabaseClient.auth.signInWithPassword({
+            email,
+            password
+          });
+
+        if (error) throw error;
+
+        const { data: isAdmin, error: adminError } =
+          await window.supabaseClient.rpc("is_admin");
+
+        if (adminError) throw adminError;
+
+        if (!isAdmin) {
+          await window.supabaseClient.auth.signOut();
+          throw new Error("У этого аккаунта нет прав администратора.");
+        }
+
+        message.style.color = "#548b72";
+        message.textContent = "Вход выполнен!";
+
+        window.location.href = "dashboard.html";
+
+      } catch (error) {
+        message.style.color = "#a45d62";
+        message.textContent =
+          error.message || "Не удалось выполнить вход.";
+
+        button.disabled = false;
+        button.textContent = "Войти";
+      }
+    });
+  </script>
+
+</body>
+</html>
