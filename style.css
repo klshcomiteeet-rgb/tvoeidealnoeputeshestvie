@@ -1135,3 +1135,112 @@ button {
     transition-duration: .01ms !important;
   }
 }
+
+/* ФОРМА ОТЗЫВОВ */
+
+.review-form-wrapper {
+  max-width: 650px;
+  margin: 55px auto 0;
+  padding: 35px;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 15px 45px rgba(90, 130, 150, 0.09);
+}
+
+.review-form-wrapper h3 {
+  color: #456b80;
+  font-size: 25px;
+  margin: 0 0 10px;
+}
+
+.review-form-wrapper > p {
+  color: #718b98;
+  line-height: 1.7;
+  margin-bottom: 25px;
+}
+
+#review-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+#review-form input,
+#review-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 15px 17px;
+  border: 1px solid #dce9ed;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #456b80;
+  font: inherit;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+#review-form input:focus,
+#review-form textarea:focus {
+  border-color: #91b9c9;
+  box-shadow: 0 0 0 3px rgba(145, 185, 201, 0.15);
+}
+
+#review-form textarea {
+  resize: vertical;
+  min-height: 130px;
+}
+
+#review-form button {
+  padding: 15px 22px;
+  border: none;
+  border-radius: 15px;
+  background: #779eae;
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .2s, transform .2s;
+}
+
+#review-form button:hover {
+  background: #527d91;
+  transform: translateY(-2px);
+}
+
+#review-form button:disabled {
+  opacity: .6;
+  cursor: wait;
+  transform: none;
+}
+
+#review-message {
+  color: #527d91;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.review-card {
+  padding: 25px;
+  margin-bottom: 18px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, .8);
+  box-shadow: 0 10px 35px rgba(90, 130, 150, .08);
+}
+
+.review-card h3 {
+  color: #527d91;
+  margin-top: 0;
+}
+
+.review-card p {
+  color: #71858e;
+  line-height: 1.8;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 600px) {
+  .review-form-wrapper {
+    padding: 23px 18px;
+  }
+}
