@@ -110,5 +110,66 @@
 
     </div>
   </main>
+
+<script>
+const db = window.supabaseClient;
+
+function escapeText(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+async function showUpcomingTours() {
+  const { data: tours, error } = await db
+    .from("tours")
+    .select("*")
+    .eq("tour_type", "upcoming")
+    .eq("status", "published")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error(error);
+    return;
+  }
+
+  const categories = {
+    women: document.querySelector("#women .empty-tours"),
+    mothers: document.querySelector("#mothers .empty-tours")
+  };
+
+  for (const [category, container] of Object.entries(categories)) {
+    if (!container) continue;
+
+    const categoryTours = tours.filter(tour => tour.category === category);
+
+    if (!categoryTours.length) continue;
+
+    container.outerHTML = `
+      <div class="tour-cards">
+        ${categoryTours.map(tour => `
+          <article class="tour-category" style="margin-top:20px">
+            <h2>${escapeText(tour.title)}</h2>
+            <p>${escapeText(tour.description)}</p>
+            ${tour.start_date ? `<p>Дата начала: ${escapeText(tour.start_date)}</p>` : ""}
+            ${tour.end_date ? `<p>Дата окончания: ${escapeText(tour.end_date)}</p>` : ""}
+            ${tour.price ? `<p>Стоимость: ${escapeText(tour.price)}</p>` : ""}
+            ${tour.interesting_fact ? `<p>Интересный факт: ${escapeText(tour.interesting_fact)}</p>` : ""}
+            ${tour.telegram_url ? `<p><a href="${escapeText(tour.telegram_url)}" target="_blank" rel="noopener noreferrer">Подробнее в Telegram →</a></p>` : ""}
+          </article>
+        `).join("")}
+      </div>
+    `;
+  }
+}
+
+showUpcomingTours();
+</script>
+</body>
+</html>
 </body>
 </html>
