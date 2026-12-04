@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Где мы уже были — Твоё идеальное путешествие</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .past-page {
+      min-height: 100vh;
+      padding: 55px 20px 90px;
+    }
+
+    .past-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-bottom: 35px;
+      color: #527d91;
+      text-decoration: none;
+    }
+
+    .past-heading {
+      text-align: center;
+      margin-bottom: 45px;
+    }
+
+    .past-heading h1 {
+      font-size: clamp(30px, 5vw, 48px);
+      color: #456b80;
+      margin-bottom: 12px;
+    }
+
+    .past-heading p {
+      color: #718b98;
+    }
+
+    .past-category {
+      background: rgba(255,255,255,.7);
+      border: 1px solid rgba(255,255,255,.9);
+      border-radius: 25px;
+      padding: 28px;
+      margin-bottom: 25px;
+      box-shadow: 0 10px 35px rgba(90,130,150,.08);
+    }
+
+    .past-category h2 {
+      color: #527d91;
+      margin: 0 0 12px;
+      font-size: 25px;
+    }
+
+    .past-category p {
+      color: #71858e;
+      line-height: 1.7;
+      margin: 0;
+    }
+
+    .empty-past {
+      margin-top: 20px;
+      padding: 18px;
+      border-radius: 15px;
+      background: #f0f6f7;
+      color: #8098a1;
+      text-align: center;
+    }
+
+    @media (max-width: 600px) {
+      .past-page {
+        padding: 30px 15px 60px;
+      }
+
+      .past-category {
+        padding: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="past-page">
+    <div class="past-inner">
+
+      <a class="back-link" href="index.html">← На главную</a>
+
+      <header class="past-heading">
+        <h1>Места, где мы уже были</h1>
+        <p>Воспоминания, фотографии и истории наших путешествий</p>
+      </header>
+
+      <section class="past-category" id="adults">
+        <h2>Путешествия для взрослых</h2>
+        <p>Наши поездки, красивые места и моменты, которые хочется сохранить.</p>
+        <div class="empty-past">
+          Здесь будут опубликованы прошедшие путешествия.
+        </div>
+      </section>
+
+      <section class="past-category" id="children">
+        <h2>Путешествия с детьми</h2>
+        <p>Семейные маршруты, открытия и впечатления маленьких путешественников.</p>
+        <div class="empty-past">
+          Здесь будут опубликованы прошедшие путешествия.
+        </div>
+      </section>
+
+    </div>
+  </main>
+</body>
+</html>
