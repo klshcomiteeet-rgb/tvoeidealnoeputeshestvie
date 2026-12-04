@@ -1,0 +1,114 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Предстоящие путешествия — Твоё идеальное путешествие</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .tours-page {
+      min-height: 100vh;
+      padding: 55px 20px 90px;
+    }
+
+    .tours-page-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-bottom: 35px;
+      color: #527d91;
+      text-decoration: none;
+    }
+
+    .tours-heading {
+      text-align: center;
+      margin-bottom: 45px;
+    }
+
+    .tours-heading h1 {
+      font-size: clamp(30px, 5vw, 48px);
+      color: #456b80;
+      margin-bottom: 12px;
+    }
+
+    .tours-heading p {
+      color: #718b98;
+    }
+
+    .tour-category {
+      background: rgba(255,255,255,.7);
+      border: 1px solid rgba(255,255,255,.9);
+      border-radius: 25px;
+      padding: 28px;
+      margin-bottom: 25px;
+      box-shadow: 0 10px 35px rgba(90,130,150,.08);
+    }
+
+    .tour-category h2 {
+      color: #527d91;
+      margin: 0 0 12px;
+      font-size: 25px;
+    }
+
+    .tour-category p {
+      color: #71858e;
+      line-height: 1.7;
+      margin: 0;
+    }
+
+    .empty-tours {
+      margin-top: 20px;
+      padding: 18px;
+      border-radius: 15px;
+      background: #f0f6f7;
+      color: #8098a1;
+      text-align: center;
+    }
+
+    @media (max-width: 600px) {
+      .tours-page {
+        padding: 30px 15px 60px;
+      }
+
+      .tour-category {
+        padding: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="tours-page">
+    <div class="tours-page-inner">
+
+      <a class="back-link" href="index.html">← На главную</a>
+
+      <header class="tours-heading">
+        <h1>Предстоящие путешествия</h1>
+        <p>Выбирайте направление и отправляйтесь за новыми впечатлениями</p>
+      </header>
+
+      <section class="tour-category" id="women">
+        <h2>Для девушек</h2>
+        <p>Путешествия в приятной компании, новые места, отдых и впечатления.</p>
+        <div class="empty-tours">
+          Предстоящие путешествия этой категории появятся здесь.
+        </div>
+      </section>
+
+      <section class="tour-category" id="mothers">
+        <h2>Для мам с детьми</h2>
+        <p>Совместный отдых, интересные маршруты и яркие впечатления для всей семьи.</p>
+        <p style="margin-top: 10px;">Участие детей — от 7 до 17 лет включительно.</p>
+        <div class="empty-tours">
+          Предстоящие путешествия этой категории появятся здесь.
+        </div>
+      </section>
+
+    </div>
+  </main>
+</body>
+</html>
