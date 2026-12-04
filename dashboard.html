@@ -124,6 +124,7 @@ label{font-size:13px;color:#718b98}
     <h2>Советы путешественникам</h2>
 
     <form id="tip-form">
+     <input type="hidden" id="tip-edit-id" value="">
       <label>Категория</label>
       <select id="tip-category">
         <option value="preparation">Подготовка к путешествию</option>
@@ -140,7 +141,10 @@ label{font-size:13px;color:#718b98}
       <label>Текст совета</label>
       <textarea id="tip-content" required placeholder="Текст статьи..."></textarea>
 
-      <button type="submit">Сохранить совет</button>
+     <button type="submit" id="tip-submit">Сохранить совет</button>
+<button type="button" id="tip-cancel" class="logout" style="display:none">
+  Отменить редактирование
+</button>
       <div class="message" id="tip-message"></div>
     </form>
 
