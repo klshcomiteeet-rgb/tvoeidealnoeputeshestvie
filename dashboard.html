@@ -320,24 +320,40 @@ window.deleteTour=async id=>{
   loadTours();
 };
 
+
 $("tip-form").onsubmit=async event=>{
   event.preventDefault();
-  const button=event.submitter;
+  const button=$("tip-submit");
   button.disabled=true;
 
-  try{
-    const {error}=await db.from("tips").insert({
-      category:$("tip-category").value,
-      title:$("tip-title").value.trim(),
-      content:$("tip-content").value,
-      status:"published"
-    });
+  const editId=$("tip-edit-id").value;
 
-    if(error) throw error;
+  const tip={
+    category:$("tip-category").value,
+    title:$("tip-title").value.trim(),
+    content:$("tip-content").value,
+    status:"published"
+  };
+
+  try{
+    let result;
+
+    if(editId){
+      result=await db.from("tips").update(tip).eq("id",editId);
+    }else{
+      result=await db.from("tips").insert(tip);
+    }
+
+    if(result.error) throw result.error;
 
     $("tip-form").reset();
-    message("tip-message","Совет сохранён!");
+    $("tip-edit-id").value="";
+    $("tip-submit").textContent="Сохранить совет";
+    $("tip-cancel").style.display="none";
+
+    message("tip-message",editId?"Изменения сохранены!":"Совет добавлен!");
     loadTips();
+
   }catch(error){
     message("tip-message","Ошибка: "+error.message,true);
   }finally{
@@ -345,7 +361,14 @@ $("tip-form").onsubmit=async event=>{
   }
 };
 
-async function loadTips(){
+$("tip-cancel").onclick=()=>{
+  $("tip-form").reset();
+  $("tip-edit-id").value="";
+  $("tip-submit").textContent="Сохранить совет";
+  $("tip-cancel").style.display="none";
+  message("tip-message","Редактирование отменено.");
+};
+
   const {data,error}=await db.from("tips")
     .select("*").order("created_at",{ascending:false});
 
