@@ -398,7 +398,11 @@ async function loadReviews(){
       <div>
         <strong>${escapeHTML(r.author_name)}</strong>
         <p>${escapeHTML(r.content)}</p>
-        <span class="status">${escapeHTML(r.status)}</span>
+        <span class="status">${
+  r.status === "pending" ? "Ожидает проверки" :
+  r.status === "published" ? "Опубликован" :
+  r.status === "hidden" ? "Скрыт" : "Неизвестный статус"
+}</span>
       </div>
       <div class="item-actions">
         <button class="publish" onclick="reviewStatus('${r.id}','published')">Опубликовать</button>
