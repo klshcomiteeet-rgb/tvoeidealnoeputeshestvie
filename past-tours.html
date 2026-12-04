@@ -111,5 +111,64 @@
   </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase.js"></script>
+  <script>
+const db = window.supabaseClient;
+
+function escapeText(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+async function showPastTours() {
+  const { data: tours, error } = await db
+    .from("tours")
+    .select("*")
+    .eq("tour_type", "past")
+    .eq("status", "published")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error(error);
+    return;
+  }
+
+  const categories = {
+    adults: document.querySelector("#adults .empty-past"),
+    children: document.querySelector("#children .empty-past")
+  };
+
+  for (const [category, container] of Object.entries(categories)) {
+    if (!container) continue;
+
+    const categoryTours = tours.filter(
+      tour => tour.category === category
+    );
+
+    if (!categoryTours.length) continue;
+
+    container.outerHTML = `
+      <div class="tour-cards">
+        ${categoryTours.map(tour => `
+          <article class="tour-category" style="margin-top:20px">
+            <h2>${escapeText(tour.title)}</h2>
+            <p>${escapeText(tour.description)}</p>
+            ${tour.start_date ? `<p>Дата начала: ${escapeText(tour.start_date)}</p>` : ""}
+            ${tour.end_date ? `<p>Дата окончания: ${escapeText(tour.end_date)}</p>` : ""}
+            ${tour.interesting_fact ? `<p>Интересный факт: ${escapeText(tour.interesting_fact)}</p>` : ""}
+            ${tour.telegram_url ? `<p><a href="${escapeText(tour.telegram_url)}" target="_blank" rel="noopener noreferrer">Посмотреть публикацию в Telegram →</a></p>` : ""}
+          </article>
+        `).join("")}
+      </div>
+    `;
+  }
+}
+
+showPastTours();
+</script>
 </body>
 </html>
