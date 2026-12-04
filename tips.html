@@ -1,0 +1,148 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Советы путешественникам — Твоё идеальное путешествие</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .tips-page {
+      min-height: 100vh;
+      padding: 55px 20px 90px;
+    }
+
+    .tips-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-bottom: 35px;
+      color: #527d91;
+      text-decoration: none;
+    }
+
+    .tips-heading {
+      text-align: center;
+      margin-bottom: 45px;
+    }
+
+    .tips-heading h1 {
+      font-size: clamp(30px, 5vw, 48px);
+      color: #456b80;
+      margin-bottom: 12px;
+    }
+
+    .tips-heading p {
+      color: #718b98;
+      line-height: 1.7;
+    }
+
+    .tips-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .tip-category {
+      display: block;
+      padding: 27px;
+      border-radius: 23px;
+      background: rgba(255,255,255,.75);
+      border: 1px solid rgba(255,255,255,.95);
+      box-shadow: 0 10px 35px rgba(90,130,150,.08);
+      text-decoration: none;
+      transition: transform .25s, box-shadow .25s;
+    }
+
+    .tip-category:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 15px 35px rgba(90,130,150,.14);
+    }
+
+    .tip-category h2 {
+      color: #527d91;
+      font-size: 21px;
+      margin: 0 0 10px;
+    }
+
+    .tip-category p {
+      color: #71858e;
+      line-height: 1.7;
+      margin: 0;
+    }
+
+    .tip-arrow {
+      display: block;
+      margin-top: 18px;
+      color: #779eae;
+      font-size: 20px;
+    }
+
+    @media (max-width: 650px) {
+      .tips-page {
+        padding: 30px 15px 60px;
+      }
+
+      .tips-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="tips-page">
+    <div class="tips-inner">
+
+      <a class="back-link" href="index.html">← На главную</a>
+
+      <header class="tips-heading">
+        <h1>Советы путешественникам</h1>
+        <p>Полезные рекомендации, которые помогут подготовиться к поездке и сделать отдых комфортнее.</p>
+      </header>
+
+      <div class="tips-grid">
+
+        <a class="tip-category" href="#preparation" data-category="preparation">
+          <h2>Подготовка к путешествию</h2>
+          <p>Документы, сборы, планирование маршрута и подготовка к поездке.</p>
+          <span class="tip-arrow">→</span>
+        </a>
+
+        <a class="tip-category" href="#road" data-category="road">
+          <h2>Комфортная дорога</h2>
+          <p>Как сделать перелёт, поездку или длительную дорогу удобнее.</p>
+          <span class="tip-arrow">→</span>
+        </a>
+
+        <a class="tip-category" href="#accommodation" data-category="accommodation">
+          <h2>Отдых и проживание</h2>
+          <p>Выбор жилья, организация отдыха и полезные мелочи.</p>
+          <span class="tip-arrow">→</span>
+        </a>
+
+        <a class="tip-category" href="#safety" data-category="safety">
+          <h2>Безопасность и здоровье</h2>
+          <p>Важные правила, которые стоит учитывать в путешествии.</p>
+          <span class="tip-arrow">→</span>
+        </a>
+
+        <a class="tip-category" href="#family" data-category="family">
+          <h2>Путешествия с детьми и компанией</h2>
+          <p>Как учитывать интересы всех участников поездки.</p>
+          <span class="tip-arrow">→</span>
+        </a>
+
+        <a class="tip-category" href="#anastasia" data-category="anastasia">
+          <h2>Советы от Анастасии</h2>
+          <p>Личный опыт, наблюдения и рекомендации Анастасии.</p>
+          <span class="tip-arrow">→</span>
+        </a>
+
+      </div>
+    </div>
+  </main>
+</body>
+</html>
