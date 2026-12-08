@@ -103,19 +103,66 @@
       margin-top: 12px;
     }
 
-    .tour-gallery {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 12px;
+    /* Карусель фотографий */
+
+    .tour-gallery-wrap {
+      position: relative;
       margin: 20px 0;
     }
 
+    .tour-gallery {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      scroll-behavior: smooth;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      padding-bottom: 5px;
+    }
+
+    .tour-gallery::-webkit-scrollbar {
+      display: none;
+    }
+
     .tour-gallery img {
-      width: 100%;
-      height: 230px;
+      flex: 0 0 75%;
+      width: 75%;
+      height: 280px;
       object-fit: cover;
       border-radius: 15px;
       display: block;
+      scroll-snap-align: start;
+    }
+
+    .gallery-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 40px;
+      height: 40px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(255,255,255,.92);
+      color: #527d91;
+      font-size: 25px;
+      cursor: pointer;
+      z-index: 2;
+      box-shadow: 0 3px 12px rgba(0,0,0,.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gallery-arrow.prev {
+      left: 10px;
+    }
+
+    .gallery-arrow.next {
+      right: 10px;
+    }
+
+    .gallery-arrow:hover {
+      background: white;
     }
 
     .tour-telegram {
@@ -142,12 +189,15 @@
         padding: 17px;
       }
 
-      .tour-gallery {
-        grid-template-columns: 1fr 1fr;
+      .tour-gallery img {
+        flex-basis: 88%;
+        width: 88%;
+        height: 220px;
       }
 
-      .tour-gallery img {
-        height: 160px;
+      .gallery-arrow {
+        width: 34px;
+        height: 34px;
       }
     }
   </style>
@@ -199,6 +249,38 @@
         '"': "&quot;",
         "'": "&#39;"
       })[char]);
+    }
+
+    // Российский формат даты: ДД.ММ.ГГГГ
+    function formatDate(date) {
+      if (!date) return "";
+
+      const value = String(date).slice(0, 10);
+      const parts = value.split("-");
+
+      if (parts.length !== 3) {
+        return escapeText(date);
+      }
+
+      const [year, month, day] = parts;
+
+      if (!year || !month || !day) {
+        return escapeText(date);
+      }
+
+      return `${day}.${month}.${year}`;
+    }
+
+    // Переключение карусели
+    function moveGallery(button, direction) {
+      const gallery = button
+        .closest(".tour-gallery-wrap")
+        .querySelector(".tour-gallery");
+
+      gallery.scrollBy({
+        left: direction * gallery.clientWidth * 0.8,
+        behavior: "smooth"
+      });
     }
 
     async function showUpcomingTours() {
@@ -282,30 +364,48 @@
 
                   <h3>${escapeText(tour.title)}</h3>
 
-                  <div class="tour-description">
-                    ${escapeText(tour.description)}
-                  </div>
+                  <div class="tour-description">${escapeText(tour.description)}</div>
 
                   ${tourPhotos.length ? `
-                    <div class="tour-gallery">
-                      ${tourPhotos.map(photo => `
-                        <img
-                          src="${escapeText(photo.url)}"
-                          alt="${escapeText(photo.alt)}"
-                          loading="lazy"
-                        >
-                      `).join("")}
+                    <div class="tour-gallery-wrap">
+
+                      ${tourPhotos.length > 1 ? `
+                        <button
+                          class="gallery-arrow prev"
+                          type="button"
+                          aria-label="Предыдущие фотографии"
+                          onclick="moveGallery(this, -1)"
+                        >‹</button>
+
+                        <button
+                          class="gallery-arrow next"
+                          type="button"
+                          aria-label="Следующие фотографии"
+                          onclick="moveGallery(this, 1)"
+                        >›</button>
+                      ` : ""}
+
+                      <div class="tour-gallery">
+                        ${tourPhotos.map(photo => `
+                          <img
+                            src="${escapeText(photo.url)}"
+                            alt="${escapeText(photo.alt)}"
+                            loading="lazy"
+                          >
+                        `).join("")}
+                      </div>
+
                     </div>
                   ` : ""}
 
                   <div class="tour-details">
 
                     ${tour.start_date
-                      ? `<p>Дата начала: ${escapeText(tour.start_date)}</p>`
+                      ? `<p>Дата начала: ${formatDate(tour.start_date)}</p>`
                       : ""}
 
                     ${tour.end_date
-                      ? `<p>Дата окончания: ${escapeText(tour.end_date)}</p>`
+                      ? `<p>Дата окончания: ${formatDate(tour.end_date)}</p>`
                       : ""}
 
                     ${tour.price
