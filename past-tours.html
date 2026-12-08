@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Где мы уже были — Твоё идеальное путешествие</title>
   <link rel="stylesheet" href="style.css">
+
   <style>
     .past-page {
       min-height: 100vh;
@@ -54,7 +55,7 @@
       font-size: 25px;
     }
 
-    .past-category p {
+    .past-category > p {
       color: #71858e;
       line-height: 1.7;
       margin: 0;
@@ -69,6 +70,64 @@
       text-align: center;
     }
 
+    .past-tour-list {
+      display: grid;
+      gap: 25px;
+      margin-top: 25px;
+    }
+
+    .past-tour-card {
+      background: rgba(255,255,255,.85);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 8px 25px rgba(90,130,150,.08);
+    }
+
+    .past-tour-card h3 {
+      color: #456b80;
+      font-size: 23px;
+      margin: 0 0 14px;
+    }
+
+    .past-tour-description {
+      color: #71858e;
+      line-height: 1.7;
+      margin-bottom: 15px;
+      white-space: pre-line;
+    }
+
+    .past-tour-details {
+      color: #71858e;
+      line-height: 1.8;
+      margin-top: 12px;
+    }
+
+    .past-tour-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .past-tour-gallery img {
+      width: 100%;
+      height: 230px;
+      object-fit: cover;
+      border-radius: 15px;
+      display: block;
+    }
+
+    .past-tour-link {
+      display: inline-block;
+      margin-top: 15px;
+      color: #527d91;
+      text-decoration: none;
+    }
+
+    .past-tour-link:hover {
+      text-decoration: underline;
+    }
+
     @media (max-width: 600px) {
       .past-page {
         padding: 30px 15px 60px;
@@ -77,9 +136,22 @@
       .past-category {
         padding: 22px;
       }
+
+      .past-tour-card {
+        padding: 16px;
+      }
+
+      .past-tour-gallery {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .past-tour-gallery img {
+        height: 160px;
+      }
     }
   </style>
 </head>
+
 <body>
   <main class="past-page">
     <div class="past-inner">
@@ -109,66 +181,132 @@
 
     </div>
   </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+
   <script>
-const db = window.supabaseClient;
+    const db = window.supabaseClient;
 
-function escapeText(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[char]);
-}
+    function escapeText(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[char]);
+    }
 
-async function showPastTours() {
-  const { data: tours, error } = await db
-    .from("tours")
-    .select("*")
-    .eq("tour_type", "past")
-    .eq("status", "published")
-    .order("created_at", { ascending: false });
+    async function showPastTours() {
+      const { data: tours, error } = await db
+        .from("tours")
+        .select("*")
+        .eq("tour_type", "past")
+        .eq("status", "published")
+        .order("created_at", { ascending: false });
 
-  if (error) {
-    console.error(error);
-    return;
-  }
+      if (error) {
+        console.error("Ошибка загрузки туров:", error);
+        return;
+      }
 
-  const categories = {
-    adults: document.querySelector("#adults .empty-past"),
-    children: document.querySelector("#children .empty-past")
-  };
+      const categories = {
+        adults: document.querySelector("#adults .empty-past"),
+        children: document.querySelector("#children .empty-past")
+      };
 
-  for (const [category, container] of Object.entries(categories)) {
-    if (!container) continue;
+      if (!tours || tours.length === 0) return;
 
-    const categoryTours = tours.filter(
-      tour => tour.category === category
-    );
+      // Получаем фотографии всех найденных туров
+      const tourIds = tours.map(tour => tour.id);
 
-    if (!categoryTours.length) continue;
+      const { data: photos, error: photosError } = await db
+        .from("tour_photos")
+        .select("tour_id, file_path, alt_text, sort_order")
+        .in("tour_id", tourIds)
+        .order("sort_order", { ascending: true });
 
-    container.outerHTML = `
-      <div class="tour-cards">
-        ${categoryTours.map(tour => `
-          <article class="tour-category" style="margin-top:20px">
-            <h2>${escapeText(tour.title)}</h2>
-            <p>${escapeText(tour.description)}</p>
-            ${tour.start_date ? `<p>Дата начала: ${escapeText(tour.start_date)}</p>` : ""}
-            ${tour.end_date ? `<p>Дата окончания: ${escapeText(tour.end_date)}</p>` : ""}
-            ${tour.interesting_fact ? `<p>Интересный факт: ${escapeText(tour.interesting_fact)}</p>` : ""}
-            ${tour.telegram_url ? `<p><a href="${escapeText(tour.telegram_url)}" target="_blank" rel="noopener noreferrer">Посмотреть публикацию в Telegram →</a></p>` : ""}
-          </article>
-        `).join("")}
-      </div>
-    `;
-  }
-}
+      if (photosError) {
+        console.error("Ошибка загрузки фотографий:", photosError);
+      }
 
-showPastTours();
-</script>
+      const photosByTour = {};
+
+      for (const photo of (photos || [])) {
+        if (!photosByTour[photo.tour_id]) {
+          photosByTour[photo.tour_id] = [];
+        }
+
+        const { data } = db.storage
+          .from("travel-photos")
+          .getPublicUrl(photo.file_path);
+
+        photosByTour[photo.tour_id].push({
+          url: data.publicUrl,
+          alt: photo.alt_text || "Фотография путешествия"
+        });
+      }
+
+      for (const [category, container] of Object.entries(categories)) {
+        if (!container) continue;
+
+        const categoryTours = tours.filter(
+          tour => tour.category === category
+        );
+
+        if (!categoryTours.length) continue;
+
+        container.outerHTML = `
+          <div class="past-tour-list">
+            ${categoryTours.map(tour => {
+              const tourPhotos = photosByTour[tour.id] || [];
+
+              return `
+                <article class="past-tour-card">
+                  <h3>${escapeText(tour.title)}</h3>
+
+                  <div class="past-tour-description">
+                    ${escapeText(tour.description)}
+                  </div>
+
+                  ${tourPhotos.length ? `
+                    <div class="past-tour-gallery">
+                      ${tourPhotos.map(photo => `
+                        <img
+                          src="${escapeText(photo.url)}"
+                          alt="${escapeText(photo.alt)}"
+                          loading="lazy"
+                        >
+                      `).join("")}
+                    </div>
+                  ` : ""}
+
+                  <div class="past-tour-details">
+                    ${tour.start_date ? `<p>Дата начала: ${escapeText(tour.start_date)}</p>` : ""}
+                    ${tour.end_date ? `<p>Дата окончания: ${escapeText(tour.end_date)}</p>` : ""}
+                    ${tour.interesting_fact ? `<p>Интересный факт: ${escapeText(tour.interesting_fact)}</p>` : ""}
+                  </div>
+
+                  ${tour.telegram_url ? `
+                    <a
+                      class="past-tour-link"
+                      href="${escapeText(tour.telegram_url)}"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Посмотреть публикацию в Telegram →
+                    </a>
+                  ` : ""}
+                </article>
+              `;
+            }).join("")}
+          </div>
+        `;
+      }
+    }
+
+    showPastTours();
+  </script>
 </body>
 </html>
