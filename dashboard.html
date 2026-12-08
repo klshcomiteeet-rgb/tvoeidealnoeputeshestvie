@@ -47,6 +47,8 @@ button:disabled{opacity:.6;cursor:wait}
 .logout{background:#e8eeee;color:#58717c}
 .delete{background:#f4e7e7;color:#a35c60}
 .publish{background:#e4f1e9;color:#477b5c}
+.cancel{background:#e8eeee;color:#58717c}
+.secondary{background:#edf4f5;color:#58798a}
 
 main{
   max-width:1150px;
@@ -140,6 +142,52 @@ label{font-size:13px;color:#718b98}
   text-align:center;
 }
 
+.edit-heading{
+  margin-top:28px;
+  padding-top:22px;
+  border-top:1px solid #e3edef;
+}
+
+.photo-list{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+  gap:14px;
+  margin:15px 0 22px;
+}
+
+.photo-card{
+  border:1px solid #e3edef;
+  border-radius:13px;
+  padding:9px;
+  min-width:0;
+}
+
+.photo-card img{
+  width:100%;
+  height:130px;
+  object-fit:cover;
+  border-radius:9px;
+  display:block;
+  margin-bottom:9px;
+}
+
+.photo-actions{
+  display:flex;
+  gap:5px;
+  flex-wrap:wrap;
+}
+
+.photo-actions button{
+  padding:8px 10px;
+  font-size:12px;
+}
+
+.form-buttons{
+  display:flex;
+  gap:9px;
+  flex-wrap:wrap;
+}
+
 @media(max-width:650px){
   header{
     align-items:flex-start;
@@ -152,6 +200,10 @@ label{font-size:13px;color:#718b98}
   .item{
     align-items:flex-start;
     flex-direction:column;
+  }
+
+  .photo-list{
+    grid-template-columns:repeat(2,minmax(0,1fr));
   }
 }
 </style>
@@ -176,9 +228,11 @@ label{font-size:13px;color:#718b98}
 
 <section class="panel active" id="tours">
   <h2>Путешествия</h2>
-  <p>Добавление предстоящих и прошедших поездок.</p>
+  <p>Добавление, редактирование и перенос поездок между разделами.</p>
 
   <form id="tour-form">
+
+    <input type="hidden" id="tour-edit-id" value="">
 
     <label>Название путешествия</label>
     <input id="tour-title" required placeholder="Например, выходные в горах">
@@ -229,9 +283,27 @@ label{font-size:13px;color:#718b98}
 
     <label>Фотографии путешествия</label>
     <input type="file" id="tour-photos" accept="image/*" multiple>
-    <p class="status">Можно выбрать сразу несколько фотографий.</p>
+    <p class="status">Можно выбрать сразу несколько фотографий. При редактировании новые фото добавятся к существующим.</p>
 
-    <button type="submit">Сохранить путешествие</button>
+    <div id="existing-photos-section" style="display:none">
+      <h3 class="edit-heading">Загруженные фотографии</h3>
+      <p class="status">Можно удалить фотографии или поменять их порядок.</p>
+      <div class="photo-list" id="existing-photos"></div>
+    </div>
+
+    <div class="form-buttons">
+      <button type="submit" id="tour-submit">Сохранить путешествие</button>
+
+      <button
+        type="button"
+        id="tour-cancel"
+        class="cancel"
+        style="display:none"
+      >
+        Отменить редактирование
+      </button>
+    </div>
+
     <div class="message" id="tour-message"></div>
 
   </form>
@@ -318,6 +390,17 @@ function escapeHTML(value){
   })[char]);
 }
 
+function categoryName(category){
+  const names={
+    women:"Для девушек",
+    mothers:"Для мам с детьми",
+    adults:"Прошедшие — взрослые",
+    children:"Прошедшие — дети"
+  };
+
+  return names[category] || category || "Категория не указана";
+}
+
 
 // ПРОВЕРКА АДМИНИСТРАТОРА
 
@@ -370,14 +453,253 @@ document.querySelectorAll("[data-tab]").forEach(button=>{
 });
 
 
-// СОЗДАНИЕ ПУТЕШЕСТВИЯ
+// СБРОС ФОРМЫ ПУТЕШЕСТВИЯ
+
+function resetTourForm(){
+
+  $("tour-form").reset();
+  $("tour-edit-id").value="";
+  $("tour-submit").textContent="Сохранить путешествие";
+  $("tour-cancel").style.display="none";
+  $("existing-photos-section").style.display="none";
+  $("existing-photos").innerHTML="";
+
+  message("tour-message","");
+}
+
+
+// ОТМЕНА РЕДАКТИРОВАНИЯ ПУТЕШЕСТВИЯ
+
+$("tour-cancel").onclick=()=>{
+  resetTourForm();
+  message("tour-message","Редактирование отменено.");
+};
+
+
+// ПОЛУЧЕНИЕ ФОТОГРАФИЙ ТУРА
+
+async function getTourPhotos(tourId){
+
+  const {data,error}=await db
+    .from("tour_photos")
+    .select("*")
+    .eq("tour_id",tourId)
+    .order("sort_order",{ascending:true});
+
+  if(error) throw error;
+
+  return data || [];
+}
+
+
+// ОТОБРАЖЕНИЕ ФОТОГРАФИЙ В ФОРМЕ
+
+async function renderExistingPhotos(tourId){
+
+  const section=$("existing-photos-section");
+  const container=$("existing-photos");
+
+  section.style.display="block";
+  container.innerHTML='<div class="empty">Загрузка фотографий...</div>';
+
+  try{
+
+    const photos=await getTourPhotos(tourId);
+
+    if(!photos.length){
+      container.innerHTML='<div class="empty">У этого путешествия пока нет фотографий.</div>';
+      return;
+    }
+
+    container.innerHTML=photos.map((photo,index)=>{
+
+      const {data}=db.storage
+        .from("travel-photos")
+        .getPublicUrl(photo.file_path);
+
+      return `
+        <div class="photo-card">
+          <img
+            src="${escapeHTML(data.publicUrl)}"
+            alt="${escapeHTML(photo.alt_text || "Фотография путешествия")}"
+          >
+
+          <div class="photo-actions">
+            <button
+              type="button"
+              class="secondary"
+              onclick="moveTourPhoto('${photo.id}','up')"
+              ${index===0?"disabled":""}
+            >←</button>
+
+            <button
+              type="button"
+              class="secondary"
+              onclick="moveTourPhoto('${photo.id}','down')"
+              ${index===photos.length-1?"disabled":""}
+            >→</button>
+
+            <button
+              type="button"
+              class="delete"
+              onclick="deleteTourPhoto('${photo.id}')"
+            >Удалить</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+  }catch(error){
+
+    container.textContent="Ошибка загрузки фотографий: "+error.message;
+
+  }
+}
+
+
+// УДАЛЕНИЕ ОДНОЙ ФОТОГРАФИИ
+
+window.deleteTourPhoto=async photoId=>{
+
+  if(!confirm("Удалить эту фотографию?")) return;
+
+  try{
+
+    const {data:photo,error:readError}=await db
+      .from("tour_photos")
+      .select("file_path,tour_id")
+      .eq("id",photoId)
+      .single();
+
+    if(readError) throw readError;
+
+    const {error:storageError}=await db.storage
+      .from("travel-photos")
+      .remove([photo.file_path]);
+
+    if(storageError) throw storageError;
+
+    const {error:deleteError}=await db
+      .from("tour_photos")
+      .delete()
+      .eq("id",photoId);
+
+    if(deleteError) throw deleteError;
+
+    await renderExistingPhotos(photo.tour_id);
+
+    message("tour-message","Фотография удалена.");
+
+  }catch(error){
+
+    alert("Не удалось удалить фотографию: "+error.message);
+
+  }
+};
+
+
+// ИЗМЕНЕНИЕ ПОРЯДКА ФОТОГРАФИЙ
+
+window.moveTourPhoto=async(photoId,direction)=>{
+
+  try{
+
+    const {data:current,error}=await db
+      .from("tour_photos")
+      .select("*")
+      .eq("id",photoId)
+      .single();
+
+    if(error) throw error;
+
+    const photos=await getTourPhotos(current.tour_id);
+    const index=photos.findIndex(p=>p.id===photoId);
+    const otherIndex=direction==="up"?index-1:index+1;
+
+    if(otherIndex<0 || otherIndex>=photos.length) return;
+
+    const first=photos[index];
+    const second=photos[otherIndex];
+
+    const firstOrder=first.sort_order;
+    const secondOrder=second.sort_order;
+
+    const {error:firstError}=await db
+      .from("tour_photos")
+      .update({sort_order:secondOrder})
+      .eq("id",first.id);
+
+    if(firstError) throw firstError;
+
+    const {error:secondError}=await db
+      .from("tour_photos")
+      .update({sort_order:firstOrder})
+      .eq("id",second.id);
+
+    if(secondError) throw secondError;
+
+    await renderExistingPhotos(current.tour_id);
+
+  }catch(error){
+
+    alert("Не удалось изменить порядок: "+error.message);
+
+  }
+};
+
+
+// ЗАГРУЗКА НОВЫХ ФОТОГРАФИЙ
+
+async function uploadTourPhotos(tourId,files){
+
+  const existing=await getTourPhotos(tourId);
+  let nextOrder=existing.length
+    ? Math.max(...existing.map(p=>Number(p.sort_order)||0))+1
+    : 0;
+
+  for(const file of files){
+
+    if(!file.type.startsWith("image/")) continue;
+
+    const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+    const path=tourId+"/"+Date.now()+"_"+nextOrder+"_"+safeName;
+
+    const {error:uploadError}=await db.storage
+      .from("travel-photos")
+      .upload(path,file);
+
+    if(uploadError) throw uploadError;
+
+    const {error:photoError}=await db
+      .from("tour_photos")
+      .insert({
+        tour_id:tourId,
+        file_path:path,
+        sort_order:nextOrder
+      });
+
+    if(photoError) throw photoError;
+
+    nextOrder++;
+  }
+}
+
+
+// СОЗДАНИЕ И РЕДАКТИРОВАНИЕ ПУТЕШЕСТВИЯ
 
 $("tour-form").onsubmit=async event=>{
+
   event.preventDefault();
 
-  const button=event.submitter;
+  const button=$("tour-submit");
   button.disabled=true;
-  message("tour-message","Сохраняем путешествие...");
+
+  const editId=$("tour-edit-id").value;
+
+  message(
+    "tour-message",
+    editId?"Сохраняем изменения...":"Сохраняем путешествие..."
+  );
 
   try{
 
@@ -394,52 +716,55 @@ $("tour-form").onsubmit=async event=>{
       status:"published"
     };
 
-    const {data,error}=await db
-      .from("tours")
-      .insert(tour)
-      .select()
-      .single();
+    let tourId=editId;
 
-    if(error) throw error;
+    if(editId){
+
+      const {error}=await db
+        .from("tours")
+        .update(tour)
+        .eq("id",editId);
+
+      if(error) throw error;
+
+    }else{
+
+      const {data,error}=await db
+        .from("tours")
+        .insert(tour)
+        .select()
+        .single();
+
+      if(error) throw error;
+
+      tourId=data.id;
+    }
 
     const files=[...$("tour-photos").files];
 
-    for(let i=0;i<files.length;i++){
-
-      const file=files[i];
-
-      if(!file.type.startsWith("image/")) continue;
-
-      const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-      const path=data.id+"/"+Date.now()+"_"+i+"_"+safeName;
-
-      const {error:uploadError}=await db.storage
-        .from("travel-photos")
-        .upload(path,file);
-
-      if(uploadError) throw uploadError;
-
-      const {error:photoError}=await db
-        .from("tour_photos")
-        .insert({
-          tour_id:data.id,
-          file_path:path,
-          sort_order:i
-        });
-
-      if(photoError) throw photoError;
+    if(files.length){
+      await uploadTourPhotos(tourId,files);
     }
 
-    $("tour-form").reset();
-    message("tour-message","Путешествие сохранено!");
-    loadTours();
+    resetTourForm();
+
+    message(
+      "tour-message",
+      editId
+        ?"Изменения путешествия сохранены!"
+        :"Путешествие сохранено!"
+    );
+
+    await loadTours();
 
   }catch(error){
 
     message("tour-message","Ошибка: "+error.message,true);
 
   }finally{
+
     button.disabled=false;
+
   }
 };
 
@@ -470,11 +795,18 @@ async function loadTours(){
         <p>
           ${t.tour_type==="past"?"Прошедшее":"Предстоящее"}
           ·
+          ${escapeHTML(categoryName(t.category))}
+          ·
           ${t.status==="published"?"Опубликовано":"Черновик"}
         </p>
       </div>
 
       <div class="item-actions">
+
+        <button onclick="editTour('${t.id}')">
+          Редактировать
+        </button>
+
         <button class="publish" onclick="toggleTour('${t.id}','${t.status}')">
           ${t.status==="published"?"Скрыть":"Опубликовать"}
         </button>
@@ -482,10 +814,56 @@ async function loadTours(){
         <button class="delete" onclick="deleteTour('${t.id}')">
           Удалить
         </button>
+
       </div>
     </div>
   `).join("");
 }
+
+
+// ЗАГРУЗКА ТУРА В ФОРМУ ДЛЯ РЕДАКТИРОВАНИЯ
+
+window.editTour=async id=>{
+
+  try{
+
+    const {data:tour,error}=await db
+      .from("tours")
+      .select("*")
+      .eq("id",id)
+      .single();
+
+    if(error) throw error;
+
+    $("tour-edit-id").value=tour.id;
+    $("tour-title").value=tour.title||"";
+    $("tour-category").value=tour.category||"women";
+    $("tour-type").value=tour.tour_type||"upcoming";
+    $("tour-description").value=tour.description||"";
+    $("tour-start").value=tour.start_date||"";
+    $("tour-end").value=tour.end_date||"";
+    $("tour-price").value=tour.price||"";
+    $("tour-fact").value=tour.interesting_fact||"";
+    $("tour-telegram").value=tour.telegram_url||"";
+
+    $("tour-submit").textContent="Сохранить изменения";
+    $("tour-cancel").style.display="inline-block";
+
+    await renderExistingPhotos(id);
+
+    $("tour-form").scrollIntoView({
+      behavior:"smooth",
+      block:"start"
+    });
+
+    message("tour-message","Редактирование путешествия.");
+
+  }catch(error){
+
+    alert("Не удалось открыть путешествие: "+error.message);
+
+  }
+};
 
 
 // ПУБЛИКАЦИЯ ПУТЕШЕСТВИЙ
@@ -499,48 +877,61 @@ window.toggleTour=async(id,status)=>{
     })
     .eq("id",id);
 
-  if(error) alert(error.message);
+  if(error){
+    alert(error.message);
+    return;
+  }
 
   loadTours();
 };
 
 
-// УДАЛЕНИЕ ПУТЕШЕСТВИЙ
+// УДАЛЕНИЕ ПУТЕШЕСТВИЙ И ФОТОГРАФИЙ
 
 window.deleteTour=async id=>{
 
-  if(!confirm("Удалить путешествие и связанные фотографии?")) return;
+  if(!confirm("Удалить путешествие и все связанные фотографии?")) return;
 
-  const {data:photos,error:readError}=await db
-    .from("tour_photos")
-    .select("file_path")
-    .eq("tour_id",id);
+  try{
 
-  if(readError){
-    alert(readError.message);
-    return;
-  }
+    const photos=await getTourPhotos(id);
 
-  if(photos?.length){
+    if(photos.length){
 
-    const {error:storageError}=await db.storage
-      .from("travel-photos")
-      .remove(photos.map(p=>p.file_path));
+      const {error:storageError}=await db.storage
+        .from("travel-photos")
+        .remove(photos.map(p=>p.file_path));
 
-    if(storageError){
-      alert(storageError.message);
-      return;
+      if(storageError) throw storageError;
+
+      const {error:photosDeleteError}=await db
+        .from("tour_photos")
+        .delete()
+        .eq("tour_id",id);
+
+      if(photosDeleteError) throw photosDeleteError;
     }
+
+    const {error}=await db
+      .from("tours")
+      .delete()
+      .eq("id",id);
+
+    if(error) throw error;
+
+    if($("tour-edit-id").value===id){
+      resetTourForm();
+    }
+
+    await loadTours();
+
+    alert("Путешествие и его фотографии удалены.");
+
+  }catch(error){
+
+    alert("Не удалось удалить путешествие: "+error.message);
+
   }
-
-  const {error}=await db
-    .from("tours")
-    .delete()
-    .eq("id",id);
-
-  if(error) alert(error.message);
-
-  loadTours();
 };
 
 
@@ -601,12 +992,14 @@ $("tip-form").onsubmit=async event=>{
     message("tip-message","Ошибка: "+error.message,true);
 
   }finally{
+
     button.disabled=false;
+
   }
 };
 
 
-// ОТМЕНА РЕДАКТИРОВАНИЯ
+// ОТМЕНА РЕДАКТИРОВАНИЯ СОВЕТА
 
 $("tip-cancel").onclick=()=>{
 
@@ -678,7 +1071,7 @@ async function loadTips(){
 }
 
 
-// ЗАГРУЗКА СОВЕТА В ФОРМУ ДЛЯ РЕДАКТИРОВАНИЯ
+// РЕДАКТИРОВАНИЕ СОВЕТА
 
 window.editTip=async id=>{
 
