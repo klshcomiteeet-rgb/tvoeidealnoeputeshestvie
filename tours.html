@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Предстоящие путешествия — Твоё идеальное путешествие</title>
   <link rel="stylesheet" href="style.css">
+
   <style>
     .tours-page {
       min-height: 100vh;
@@ -54,7 +55,7 @@
       font-size: 25px;
     }
 
-    .tour-category p {
+    .tour-category > p {
       color: #71858e;
       line-height: 1.7;
       margin: 0;
@@ -69,6 +70,65 @@
       text-align: center;
     }
 
+    .tour-list {
+      display: grid;
+      gap: 22px;
+      margin-top: 25px;
+    }
+
+    .tour-card {
+      background: rgba(255,255,255,.9);
+      border: 1px solid #e6eff1;
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 8px 25px rgba(90,130,150,.07);
+    }
+
+    .tour-card h3 {
+      color: #456b80;
+      font-size: 23px;
+      margin: 0 0 14px;
+    }
+
+    .tour-description {
+      color: #71858e;
+      line-height: 1.75;
+      white-space: pre-line;
+      margin-bottom: 16px;
+    }
+
+    .tour-details {
+      color: #71858e;
+      line-height: 1.8;
+      margin-top: 12px;
+    }
+
+    .tour-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    .tour-gallery img {
+      width: 100%;
+      height: 230px;
+      object-fit: cover;
+      border-radius: 15px;
+      display: block;
+    }
+
+    .tour-telegram {
+      display: inline-block;
+      margin-top: 15px;
+      color: #527d91;
+      text-decoration: none;
+    }
+
+    .tour-telegram:hover {
+      text-decoration: underline;
+    }
+
     @media (max-width: 600px) {
       .tours-page {
         padding: 30px 15px 60px;
@@ -77,9 +137,22 @@
       .tour-category {
         padding: 22px;
       }
+
+      .tour-card {
+        padding: 17px;
+      }
+
+      .tour-gallery {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .tour-gallery img {
+        height: 160px;
+      }
     }
   </style>
 </head>
+
 <body>
   <main class="tours-page">
     <div class="tours-page-inner">
@@ -111,65 +184,163 @@
     </div>
   </main>
 
-<script>
-const db = window.supabaseClient;
+  <!-- ПОДКЛЮЧЕНИЕ SUPABASE -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
 
-function escapeText(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[char]);
-}
+  <script>
+    const db = window.supabaseClient;
 
-async function showUpcomingTours() {
-  const { data: tours, error } = await db
-    .from("tours")
-    .select("*")
-    .eq("tour_type", "upcoming")
-    .eq("status", "published")
-    .order("created_at", { ascending: false });
+    function escapeText(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[char]);
+    }
 
-  if (error) {
-    console.error(error);
-    return;
-  }
+    async function showUpcomingTours() {
 
-  const categories = {
-    women: document.querySelector("#women .empty-tours"),
-    mothers: document.querySelector("#mothers .empty-tours")
-  };
+      if (!db) {
+        console.error("Supabase не подключён.");
+        return;
+      }
 
-  for (const [category, container] of Object.entries(categories)) {
-    if (!container) continue;
+      const { data: tours, error } = await db
+        .from("tours")
+        .select("*")
+        .eq("tour_type", "upcoming")
+        .eq("status", "published")
+        .order("created_at", { ascending: false });
 
-    const categoryTours = tours.filter(tour => tour.category === category);
+      if (error) {
+        console.error("Ошибка загрузки путешествий:", error);
+        return;
+      }
 
-    if (!categoryTours.length) continue;
+      const categories = {
+        women: document.querySelector("#women .empty-tours"),
+        mothers: document.querySelector("#mothers .empty-tours")
+      };
 
-    container.outerHTML = `
-      <div class="tour-cards">
-        ${categoryTours.map(tour => `
-          <article class="tour-category" style="margin-top:20px">
-            <h2>${escapeText(tour.title)}</h2>
-            <p>${escapeText(tour.description)}</p>
-            ${tour.start_date ? `<p>Дата начала: ${escapeText(tour.start_date)}</p>` : ""}
-            ${tour.end_date ? `<p>Дата окончания: ${escapeText(tour.end_date)}</p>` : ""}
-            ${tour.price ? `<p>Стоимость: ${escapeText(tour.price)}</p>` : ""}
-            ${tour.interesting_fact ? `<p>Интересный факт: ${escapeText(tour.interesting_fact)}</p>` : ""}
-            ${tour.telegram_url ? `<p><a href="${escapeText(tour.telegram_url)}" target="_blank" rel="noopener noreferrer">Подробнее в Telegram →</a></p>` : ""}
-          </article>
-        `).join("")}
-      </div>
-    `;
-  }
-}
+      if (!tours || tours.length === 0) return;
 
-showUpcomingTours();
-</script>
-</body>
-</html>
+      // Получаем фотографии всех предстоящих путешествий
+      const tourIds = tours.map(tour => tour.id);
+
+      const { data: photos, error: photosError } = await db
+        .from("tour_photos")
+        .select("tour_id, file_path, alt_text, sort_order")
+        .in("tour_id", tourIds)
+        .order("sort_order", { ascending: true });
+
+      if (photosError) {
+        console.error("Ошибка загрузки фотографий:", photosError);
+      }
+
+      // Группируем фотографии по путешествиям
+      const photosByTour = {};
+
+      for (const photo of (photos || [])) {
+
+        if (!photosByTour[photo.tour_id]) {
+          photosByTour[photo.tour_id] = [];
+        }
+
+        const { data } = db.storage
+          .from("travel-photos")
+          .getPublicUrl(photo.file_path);
+
+        photosByTour[photo.tour_id].push({
+          url: data.publicUrl,
+          alt: photo.alt_text || "Фотография путешествия"
+        });
+      }
+
+      // Отображаем путешествия по категориям
+      for (const [category, container] of Object.entries(categories)) {
+
+        if (!container) continue;
+
+        const categoryTours = tours.filter(
+          tour => tour.category === category
+        );
+
+        if (!categoryTours.length) continue;
+
+        container.outerHTML = `
+          <div class="tour-list">
+
+            ${categoryTours.map(tour => {
+
+              const tourPhotos = photosByTour[tour.id] || [];
+
+              return `
+                <article class="tour-card">
+
+                  <h3>${escapeText(tour.title)}</h3>
+
+                  <div class="tour-description">
+                    ${escapeText(tour.description)}
+                  </div>
+
+                  ${tourPhotos.length ? `
+                    <div class="tour-gallery">
+                      ${tourPhotos.map(photo => `
+                        <img
+                          src="${escapeText(photo.url)}"
+                          alt="${escapeText(photo.alt)}"
+                          loading="lazy"
+                        >
+                      `).join("")}
+                    </div>
+                  ` : ""}
+
+                  <div class="tour-details">
+
+                    ${tour.start_date
+                      ? `<p>Дата начала: ${escapeText(tour.start_date)}</p>`
+                      : ""}
+
+                    ${tour.end_date
+                      ? `<p>Дата окончания: ${escapeText(tour.end_date)}</p>`
+                      : ""}
+
+                    ${tour.price
+                      ? `<p>Стоимость: ${escapeText(tour.price)}</p>`
+                      : ""}
+
+                    ${tour.interesting_fact
+                      ? `<p>Интересный факт: ${escapeText(tour.interesting_fact)}</p>`
+                      : ""}
+
+                  </div>
+
+                  ${tour.telegram_url ? `
+                    <a
+                      class="tour-telegram"
+                      href="${escapeText(tour.telegram_url)}"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Подробнее в Telegram →
+                    </a>
+                  ` : ""}
+
+                </article>
+              `;
+
+            }).join("")}
+
+          </div>
+        `;
+      }
+    }
+
+    showUpcomingTours();
+  </script>
+
 </body>
 </html>
