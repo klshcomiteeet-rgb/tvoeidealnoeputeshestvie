@@ -4,6 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <title>Предстоящие путешествия — Твоё идеальное путешествие</title>
   <link rel="stylesheet" href="style.css">
 
@@ -80,27 +81,52 @@
       background: rgba(255,255,255,.9);
       border: 1px solid #e6eff1;
       border-radius: 20px;
-      padding: 22px;
+      padding: 25px;
       box-shadow: 0 8px 25px rgba(90,130,150,.07);
     }
 
     .tour-card h3 {
       color: #456b80;
-      font-size: 23px;
-      margin: 0 0 14px;
+      font-size: 25px;
+      margin: 0 0 18px;
     }
+
+    /* Даты и стоимость */
+
+    .tour-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .tour-meta-item {
+      background: #f0f6f7;
+      border-radius: 12px;
+      padding: 12px 16px;
+      color: #527d91;
+      line-height: 1.5;
+    }
+
+    .tour-meta-label {
+      display: block;
+      font-size: 12px;
+      color: #829ba5;
+      margin-bottom: 3px;
+    }
+
+    .tour-meta-value {
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    /* Описание */
 
     .tour-description {
       color: #71858e;
       line-height: 1.75;
       white-space: pre-line;
-      margin-bottom: 16px;
-    }
-
-    .tour-details {
-      color: #71858e;
-      line-height: 1.8;
-      margin-top: 12px;
+      margin-bottom: 20px;
     }
 
     /* Карусель фотографий */
@@ -108,16 +134,18 @@
     .tour-gallery-wrap {
       position: relative;
       margin: 20px 0;
+      overflow: hidden;
+      border-radius: 16px;
     }
 
     .tour-gallery {
       display: flex;
-      gap: 12px;
+      gap: 0;
       overflow-x: auto;
       scroll-behavior: smooth;
       scroll-snap-type: x mandatory;
       scrollbar-width: none;
-      padding-bottom: 5px;
+      -webkit-overflow-scrolling: touch;
     }
 
     .tour-gallery::-webkit-scrollbar {
@@ -125,55 +153,78 @@
     }
 
     .tour-gallery img {
-      flex: 0 0 75%;
-      width: 75%;
-      height: 280px;
+      flex: 0 0 100%;
+      width: 100%;
+      min-width: 100%;
+      height: 420px;
       object-fit: cover;
-      border-radius: 15px;
       display: block;
       scroll-snap-align: start;
+      scroll-snap-stop: always;
     }
 
     .gallery-arrow {
       position: absolute;
       top: 50%;
       transform: translateY(-50%);
-      width: 40px;
-      height: 40px;
+      width: 43px;
+      height: 43px;
       border: none;
       border-radius: 50%;
-      background: rgba(255,255,255,.92);
+      background: rgba(255,255,255,.94);
       color: #527d91;
-      font-size: 25px;
+      font-size: 27px;
       cursor: pointer;
       z-index: 2;
       box-shadow: 0 3px 12px rgba(0,0,0,.12);
       display: flex;
       align-items: center;
       justify-content: center;
-    }
-
-    .gallery-arrow.prev {
-      left: 10px;
-    }
-
-    .gallery-arrow.next {
-      right: 10px;
+      transition: background .2s, transform .2s;
     }
 
     .gallery-arrow:hover {
       background: white;
+      transform: translateY(-50%) scale(1.05);
     }
 
-    .tour-telegram {
+    .gallery-arrow.prev {
+      left: 12px;
+    }
+
+    .gallery-arrow.next {
+      right: 12px;
+    }
+
+    .gallery-counter {
+      position: absolute;
+      bottom: 13px;
+      right: 13px;
+      z-index: 2;
+      padding: 7px 12px;
+      border-radius: 20px;
+      background: rgba(30,50,60,.65);
+      color: white;
+      font-size: 13px;
+    }
+
+    /* Кнопка бронирования */
+
+    .tour-booking {
       display: inline-block;
-      margin-top: 15px;
-      color: #527d91;
+      margin-top: 12px;
+      padding: 13px 25px;
+      border-radius: 30px;
+      background: #527d91;
+      color: white;
       text-decoration: none;
+      font-weight: 600;
+      transition: background .2s, transform .2s;
     }
 
-    .tour-telegram:hover {
-      text-decoration: underline;
+    .tour-booking:hover {
+      background: #456b80;
+      transform: translateY(-2px);
     }
 
     @media (max-width: 600px) {
@@ -189,21 +240,40 @@
         padding: 17px;
       }
 
+      .tour-card h3 {
+        font-size: 22px;
+      }
+
+      .tour-meta {
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .tour-meta-item {
+        width: 100%;
+        box-sizing: border-box;
+      }
+
       .tour-gallery img {
-        flex-basis: 88%;
-        width: 88%;
-        height: 220px;
+        height: 260px;
       }
 
       .gallery-arrow {
-        width: 34px;
-        height: 34px;
+        width: 36px;
+        height: 36px;
+        font-size: 23px;
+      }
+
+      .tour-booking {
+        display: block;
+        text-align: center;
       }
     }
   </style>
 </head>
 
 <body>
+
   <main class="tours-page">
     <div class="tours-page-inner">
 
@@ -217,6 +287,7 @@
       <section class="tour-category" id="women">
         <h2>Для девушек</h2>
         <p>Путешествия в приятной компании, новые места, отдых и впечатления.</p>
+
         <div class="empty-tours">
           Предстоящие путешествия этой категории появятся здесь.
         </div>
@@ -226,6 +297,7 @@
         <h2>Для мам с детьми</h2>
         <p>Совместный отдых, интересные маршруты и яркие впечатления для всей семьи.</p>
         <p style="margin-top: 10px;">Участие детей — от 7 до 17 лет включительно.</p>
+
         <div class="empty-tours">
           Предстоящие путешествия этой категории появятся здесь.
         </div>
@@ -234,12 +306,14 @@
     </div>
   </main>
 
-  <!-- ПОДКЛЮЧЕНИЕ SUPABASE -->
+  <!-- SUPABASE -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js"></script>
 
   <script>
     const db = window.supabaseClient;
+
+    const BOOKING_LINK = "https://t.me/AnastasiiaDmitriievna";
 
     function escapeText(value) {
       return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -251,7 +325,7 @@
       })[char]);
     }
 
-    // Российский формат даты: ДД.ММ.ГГГГ
+    // Формат даты: ДД.ММ.ГГГГ
     function formatDate(date) {
       if (!date) return "";
 
@@ -271,16 +345,30 @@
       return `${day}.${month}.${year}`;
     }
 
-    // Переключение карусели
+    // Перелистывание фотографий по одной
     function moveGallery(button, direction) {
-      const gallery = button
-        .closest(".tour-gallery-wrap")
-        .querySelector(".tour-gallery");
+      const wrap = button.closest(".tour-gallery-wrap");
+      const gallery = wrap.querySelector(".tour-gallery");
 
       gallery.scrollBy({
-        left: direction * gallery.clientWidth * 0.8,
+        left: direction * gallery.clientWidth,
         behavior: "smooth"
       });
+    }
+
+    // Обновление счётчика фотографий
+    function updateGalleryCounter(gallery) {
+      const wrap = gallery.closest(".tour-gallery-wrap");
+      const counter = wrap.querySelector(".gallery-counter");
+
+      if (!counter) return;
+
+      const total = gallery.children.length;
+      const current = Math.round(
+        gallery.scrollLeft / gallery.clientWidth
+      ) + 1;
+
+      counter.textContent = `${Math.min(current, total)} / ${total}`;
     }
 
     async function showUpcomingTours() {
@@ -295,7 +383,7 @@
         .select("*")
         .eq("tour_type", "upcoming")
         .eq("status", "published")
-        .order("created_at", { ascending: false });
+        .order("start_date", { ascending: true });
 
       if (error) {
         console.error("Ошибка загрузки путешествий:", error);
@@ -309,7 +397,7 @@
 
       if (!tours || tours.length === 0) return;
 
-      // Получаем фотографии всех предстоящих путешествий
+      // Загружаем фотографии
       const tourIds = tours.map(tour => tour.id);
 
       const { data: photos, error: photosError } = await db
@@ -341,7 +429,7 @@
         });
       }
 
-      // Отображаем путешествия по категориям
+      // Отображаем путешествия
       for (const [category, container] of Object.entries(categories)) {
 
         if (!container) continue;
@@ -359,13 +447,49 @@
 
               const tourPhotos = photosByTour[tour.id] || [];
 
+              const bookingLink = tour.telegram_url || BOOKING_LINK;
+
+              const dateText = [
+                tour.start_date ? formatDate(tour.start_date) : "",
+                tour.end_date ? formatDate(tour.end_date) : ""
+              ].filter(Boolean).join(" — ");
+
               return `
                 <article class="tour-card">
 
                   <h3>${escapeText(tour.title)}</h3>
 
-                  <div class="tour-description">${escapeText(tour.description)}</div>
+                  <!-- ДАТЫ И СТОИМОСТЬ -->
+                  <div class="tour-meta">
 
+                    ${dateText ? `
+                      <div class="tour-meta-item">
+                        <span class="tour-meta-label">Даты путешествия</span>
+                        <span class="tour-meta-value">
+                          ${dateText}
+                        </span>
+                      </div>
+                    ` : ""}
+
+                    ${tour.price ? `
+                      <div class="tour-meta-item">
+                        <span class="tour-meta-label">Стоимость</span>
+                        <span class="tour-meta-value">
+                          ${escapeText(tour.price)}
+                        </span>
+                      </div>
+                    ` : ""}
+
+                  </div>
+
+                  <!-- ОПИСАНИЕ -->
+                  ${tour.description ? `
+                    <div class="tour-description">
+                      ${escapeText(tour.description)}
+                    </div>
+                  ` : ""}
+
+                  <!-- ФОТОГРАФИИ -->
                   ${tourPhotos.length ? `
                     <div class="tour-gallery-wrap">
 
@@ -373,19 +497,26 @@
                         <button
                           class="gallery-arrow prev"
                           type="button"
-                          aria-label="Предыдущие фотографии"
+                          aria-label="Предыдущая фотография"
                           onclick="moveGallery(this, -1)"
                         >‹</button>
 
                         <button
                           class="gallery-arrow next"
                           type="button"
-                          aria-label="Следующие фотографии"
+                          aria-label="Следующая фотография"
                           onclick="moveGallery(this, 1)"
                         >›</button>
+
+                        <span class="gallery-counter">
+                          1 / ${tourPhotos.length}
+                        </span>
                       ` : ""}
 
-                      <div class="tour-gallery">
+                      <div
+                        class="tour-gallery"
+                        onscroll="updateGalleryCounter(this)"
+                      >
                         ${tourPhotos.map(photo => `
                           <img
                             src="${escapeText(photo.url)}"
@@ -398,36 +529,15 @@
                     </div>
                   ` : ""}
 
-                  <div class="tour-details">
-
-                    ${tour.start_date
-                      ? `<p>Дата начала: ${formatDate(tour.start_date)}</p>`
-                      : ""}
-
-                    ${tour.end_date
-                      ? `<p>Дата окончания: ${formatDate(tour.end_date)}</p>`
-                      : ""}
-
-                    ${tour.price
-                      ? `<p>Стоимость: ${escapeText(tour.price)}</p>`
-                      : ""}
-
-                    ${tour.interesting_fact
-                      ? `<p>Интересный факт: ${escapeText(tour.interesting_fact)}</p>`
-                      : ""}
-
-                  </div>
-
-                  ${tour.telegram_url ? `
-                    <a
-                      class="tour-telegram"
-                      href="${escapeText(tour.telegram_url)}"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Подробнее в Telegram →
-                    </a>
-                  ` : ""}
+                  <!-- БРОНИРОВАНИЕ -->
+                  <a
+                    class="tour-booking"
+                    href="${escapeText(bookingLink)}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Забронировать
+                  </a>
 
                 </article>
               `;
