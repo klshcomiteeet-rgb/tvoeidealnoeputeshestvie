@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Управление сайтом</title>
+<title>Управление сайтом — Твоё идеальное путешествие</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase.js"></script>
@@ -39,10 +39,11 @@ button{
   color:white;
   cursor:pointer;
   font-size:14px;
+  transition:.2s;
 }
 
 button:hover{background:#63899a}
-button:disabled{opacity:.6;cursor:wait}
+button:disabled{opacity:.5;cursor:wait}
 
 .logout{background:#e8eeee;color:#58717c}
 .delete{background:#f4e7e7;color:#a35c60}
@@ -126,7 +127,7 @@ label{font-size:13px;color:#718b98}
   flex-wrap:wrap;
 }
 
-.status{font-size:12px;color:#8196a0}
+.status{font-size:12px;color:#8196a0;line-height:1.5}
 
 .message{
   padding:12px 0;
@@ -188,6 +189,14 @@ label{font-size:13px;color:#718b98}
   flex-wrap:wrap;
 }
 
+.section-note{
+  color:#8298a1;
+  font-size:13px;
+  line-height:1.6;
+  margin-top:-5px;
+  margin-bottom:18px;
+}
+
 @media(max-width:650px){
   header{
     align-items:flex-start;
@@ -227,12 +236,15 @@ label{font-size:13px;color:#718b98}
 <!-- ПУТЕШЕСТВИЯ -->
 
 <section class="panel active" id="tours">
+
   <h2>Путешествия</h2>
-  <p>Добавление, редактирование и перенос поездок между разделами.</p>
+  <p class="section-note">
+    Добавление, редактирование и перенос путешествий между разделами сайта.
+  </p>
 
   <form id="tour-form">
 
-    <input type="hidden" id="tour-edit-id" value="">
+    <input type="hidden" id="tour-edit-id">
 
     <label>Название путешествия</label>
     <input id="tour-title" required placeholder="Например, выходные в горах">
@@ -257,7 +269,7 @@ label{font-size:13px;color:#718b98}
       </div>
     </div>
 
-    <label>Описание</label>
+    <label>Описание путешествия</label>
     <textarea id="tour-description" placeholder="Расскажите о путешествии..."></textarea>
 
     <div class="form-grid">
@@ -275,24 +287,36 @@ label{font-size:13px;color:#718b98}
     <label>Стоимость</label>
     <input id="tour-price" placeholder="Например, 25 000 ₽">
 
-    <label>Интересный факт</label>
-    <textarea id="tour-fact"></textarea>
+    <label>Ссылка для бронирования — личный Telegram</label>
+    <input
+      type="url"
+      id="tour-telegram"
+      placeholder="https://t.me/AnastasiiaDmitriievna"
+    >
 
-    <label>Ссылка на публикацию в Telegram</label>
-    <input type="url" id="tour-telegram" placeholder="https://t.me/...">
+    <p class="section-note">
+      Если оставить поле пустым, кнопка «Забронировать» откроет личный чат с Анастасией.
+    </p>
 
     <label>Фотографии путешествия</label>
     <input type="file" id="tour-photos" accept="image/*" multiple>
-    <p class="status">Можно выбрать сразу несколько фотографий. При редактировании новые фото добавятся к существующим.</p>
+
+    <p class="section-note">
+      Можно выбрать несколько фотографий сразу. При редактировании новые фотографии добавятся к существующим.
+    </p>
 
     <div id="existing-photos-section" style="display:none">
       <h3 class="edit-heading">Загруженные фотографии</h3>
-      <p class="status">Можно удалить фотографии или поменять их порядок.</p>
+      <p class="section-note">
+        Можно менять порядок фотографий и удалять ненужные.
+      </p>
       <div class="photo-list" id="existing-photos"></div>
     </div>
 
     <div class="form-buttons">
-      <button type="submit" id="tour-submit">Сохранить путешествие</button>
+      <button type="submit" id="tour-submit">
+        Сохранить путешествие
+      </button>
 
       <button
         type="button"
@@ -308,19 +332,23 @@ label{font-size:13px;color:#718b98}
 
   </form>
 
-  <h3>Опубликованные и черновики</h3>
-  <div id="tour-list"><div class="empty">Загрузка...</div></div>
+  <h3>Все путешествия</h3>
+  <div id="tour-list">
+    <div class="empty">Загрузка...</div>
+  </div>
+
 </section>
 
 
 <!-- СОВЕТЫ -->
 
 <section class="panel" id="tips">
+
   <h2>Советы путешественникам</h2>
 
   <form id="tip-form">
 
-    <input type="hidden" id="tip-edit-id" value="">
+    <input type="hidden" id="tip-edit-id">
 
     <label>Категория</label>
     <select id="tip-category">
@@ -338,31 +366,44 @@ label{font-size:13px;color:#718b98}
     <label>Текст совета</label>
     <textarea id="tip-content" required placeholder="Текст статьи..."></textarea>
 
-    <button type="submit" id="tip-submit">Сохранить совет</button>
+    <div class="form-buttons">
+      <button type="submit" id="tip-submit">Сохранить совет</button>
 
-    <button
-      type="button"
-      id="tip-cancel"
-      class="logout"
-      style="display:none"
-    >
-      Отменить редактирование
-    </button>
+      <button
+        type="button"
+        id="tip-cancel"
+        class="cancel"
+        style="display:none"
+      >
+        Отменить редактирование
+      </button>
+    </div>
 
     <div class="message" id="tip-message"></div>
+
   </form>
 
   <h3>Все советы</h3>
-  <div id="tip-list"><div class="empty">Загрузка...</div></div>
+  <div id="tip-list">
+    <div class="empty">Загрузка...</div>
+  </div>
+
 </section>
 
 
 <!-- ОТЗЫВЫ -->
 
 <section class="panel" id="reviews">
+
   <h2>Отзывы</h2>
-  <p>Здесь можно публиковать или скрывать отзывы посетителей.</p>
-  <div id="review-list"><div class="empty">Загрузка...</div></div>
+  <p class="section-note">
+    Здесь можно проверять отзывы посетителей, публиковать, скрывать или удалять их.
+  </p>
+
+  <div id="review-list">
+    <div class="empty">Загрузка...</div>
+  </div>
+
 </section>
 
 </main>
@@ -372,30 +413,32 @@ label{font-size:13px;color:#718b98}
 const db = window.supabaseClient;
 const $ = id => document.getElementById(id);
 
+const DEFAULT_TELEGRAM = "https://t.me/AnastasiiaDmitriievna";
+
 
 // ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
 
-function message(id,text,error=false){
-  $(id).textContent=text;
-  $(id).style.color=error?"#a45d62":"#548b72";
+function message(id, text, error = false) {
+  $(id).textContent = text;
+  $(id).style.color = error ? "#a45d62" : "#548b72";
 }
 
-function escapeHTML(value){
-  return String(value??"").replace(/[&<>"']/g,char=>({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
   })[char]);
 }
 
-function categoryName(category){
-  const names={
-    women:"Для девушек",
-    mothers:"Для мам с детьми",
-    adults:"Прошедшие — взрослые",
-    children:"Прошедшие — дети"
+function categoryName(category) {
+  const names = {
+    women: "Для девушек",
+    mothers: "Для мам с детьми",
+    adults: "Прошедшие — взрослые",
+    children: "Прошедшие — дети"
   };
 
   return names[category] || category || "Категория не указана";
@@ -404,48 +447,53 @@ function categoryName(category){
 
 // ПРОВЕРКА АДМИНИСТРАТОРА
 
-async function start(){
-
-  if(!db){
-    alert("Не удалось подключиться к Supabase.");
+async function start() {
+  if (!db) {
+    alert("Не удалось подключиться к Supabase. Проверьте файл supabase.js.");
     return;
   }
 
-  const {data:{session},error}=await db.auth.getSession();
+  const { data: { session }, error } = await db.auth.getSession();
 
-  if(error || !session){
-    location.href="admin.html";
+  if (error || !session) {
+    location.href = "admin.html";
     return;
   }
 
-  const {data:isAdmin,error:adminError}=await db.rpc("is_admin");
+  const { data: isAdmin, error: adminError } =
+    await db.rpc("is_admin");
 
-  if(adminError || !isAdmin){
+  if (adminError || !isAdmin) {
     await db.auth.signOut();
-    location.href="admin.html";
+    location.href = "admin.html";
     return;
   }
 
-  loadTours();
-  loadTips();
-  loadReviews();
+  await Promise.all([
+    loadTours(),
+    loadTips(),
+    loadReviews()
+  ]);
 }
 
 
 // ВЫХОД
 
-$("logout").onclick=async()=>{
+$("logout").onclick = async () => {
   await db.auth.signOut();
-  location.href="admin.html";
+  location.href = "admin.html";
 };
 
 
 // ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК
 
-document.querySelectorAll("[data-tab]").forEach(button=>{
-  button.onclick=()=>{
-    document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
-    document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+document.querySelectorAll("[data-tab]").forEach(button => {
+  button.onclick = () => {
+    document.querySelectorAll(".tabs button")
+      .forEach(b => b.classList.remove("active"));
+
+    document.querySelectorAll(".panel")
+      .forEach(p => p.classList.remove("active"));
 
     button.classList.add("active");
     $(button.dataset.tab).classList.add("active");
@@ -455,65 +503,57 @@ document.querySelectorAll("[data-tab]").forEach(button=>{
 
 // СБРОС ФОРМЫ ПУТЕШЕСТВИЯ
 
-function resetTourForm(){
-
+function resetTourForm() {
   $("tour-form").reset();
-  $("tour-edit-id").value="";
-  $("tour-submit").textContent="Сохранить путешествие";
-  $("tour-cancel").style.display="none";
-  $("existing-photos-section").style.display="none";
-  $("existing-photos").innerHTML="";
-
-  message("tour-message","");
+  $("tour-edit-id").value = "";
+  $("tour-submit").textContent = "Сохранить путешествие";
+  $("tour-cancel").style.display = "none";
+  $("existing-photos-section").style.display = "none";
+  $("existing-photos").innerHTML = "";
+  message("tour-message", "");
 }
 
-
-// ОТМЕНА РЕДАКТИРОВАНИЯ ПУТЕШЕСТВИЯ
-
-$("tour-cancel").onclick=()=>{
+$("tour-cancel").onclick = () => {
   resetTourForm();
-  message("tour-message","Редактирование отменено.");
+  message("tour-message", "Редактирование отменено.");
 };
 
 
 // ПОЛУЧЕНИЕ ФОТОГРАФИЙ ТУРА
 
-async function getTourPhotos(tourId){
-
-  const {data,error}=await db
+async function getTourPhotos(tourId) {
+  const { data, error } = await db
     .from("tour_photos")
     .select("*")
-    .eq("tour_id",tourId)
-    .order("sort_order",{ascending:true});
+    .eq("tour_id", tourId)
+    .order("sort_order", { ascending: true });
 
-  if(error) throw error;
+  if (error) throw error;
 
   return data || [];
 }
 
 
-// ОТОБРАЖЕНИЕ ФОТОГРАФИЙ В ФОРМЕ
+// ОТОБРАЖЕНИЕ ФОТОГРАФИЙ
 
-async function renderExistingPhotos(tourId){
+async function renderExistingPhotos(tourId) {
+  const section = $("existing-photos-section");
+  const container = $("existing-photos");
 
-  const section=$("existing-photos-section");
-  const container=$("existing-photos");
+  section.style.display = "block";
+  container.innerHTML = '<div class="empty">Загрузка фотографий...</div>';
 
-  section.style.display="block";
-  container.innerHTML='<div class="empty">Загрузка фотографий...</div>';
+  try {
+    const photos = await getTourPhotos(tourId);
 
-  try{
-
-    const photos=await getTourPhotos(tourId);
-
-    if(!photos.length){
-      container.innerHTML='<div class="empty">У этого путешествия пока нет фотографий.</div>';
+    if (!photos.length) {
+      container.innerHTML =
+        '<div class="empty">У этого путешествия пока нет фотографий.</div>';
       return;
     }
 
-    container.innerHTML=photos.map((photo,index)=>{
-
-      const {data}=db.storage
+    container.innerHTML = photos.map((photo, index) => {
+      const { data } = db.storage
         .from("travel-photos")
         .getPublicUrl(photo.file_path);
 
@@ -529,14 +569,14 @@ async function renderExistingPhotos(tourId){
               type="button"
               class="secondary"
               onclick="moveTourPhoto('${photo.id}','up')"
-              ${index===0?"disabled":""}
+              ${index === 0 ? "disabled" : ""}
             >←</button>
 
             <button
               type="button"
               class="secondary"
               onclick="moveTourPhoto('${photo.id}','down')"
-              ${index===photos.length-1?"disabled":""}
+              ${index === photos.length - 1 ? "disabled" : ""}
             >→</button>
 
             <button
@@ -549,136 +589,126 @@ async function renderExistingPhotos(tourId){
       `;
     }).join("");
 
-  }catch(error){
-
-    container.textContent="Ошибка загрузки фотографий: "+error.message;
-
+  } catch (error) {
+    container.textContent =
+      "Ошибка загрузки фотографий: " + error.message;
   }
 }
 
 
-// УДАЛЕНИЕ ОДНОЙ ФОТОГРАФИИ
+// УДАЛЕНИЕ ФОТОГРАФИИ
 
-window.deleteTourPhoto=async photoId=>{
+window.deleteTourPhoto = async photoId => {
+  if (!confirm("Удалить эту фотографию?")) return;
 
-  if(!confirm("Удалить эту фотографию?")) return;
-
-  try{
-
-    const {data:photo,error:readError}=await db
+  try {
+    const { data: photo, error: readError } = await db
       .from("tour_photos")
       .select("file_path,tour_id")
-      .eq("id",photoId)
+      .eq("id", photoId)
       .single();
 
-    if(readError) throw readError;
+    if (readError) throw readError;
 
-    const {error:storageError}=await db.storage
+    const { error: storageError } = await db.storage
       .from("travel-photos")
       .remove([photo.file_path]);
 
-    if(storageError) throw storageError;
+    if (storageError) throw storageError;
 
-    const {error:deleteError}=await db
+    const { error: deleteError } = await db
       .from("tour_photos")
       .delete()
-      .eq("id",photoId);
+      .eq("id", photoId);
 
-    if(deleteError) throw deleteError;
+    if (deleteError) throw deleteError;
 
     await renderExistingPhotos(photo.tour_id);
+    message("tour-message", "Фотография удалена.");
 
-    message("tour-message","Фотография удалена.");
-
-  }catch(error){
-
-    alert("Не удалось удалить фотографию: "+error.message);
-
+  } catch (error) {
+    alert("Не удалось удалить фотографию: " + error.message);
   }
 };
 
 
 // ИЗМЕНЕНИЕ ПОРЯДКА ФОТОГРАФИЙ
 
-window.moveTourPhoto=async(photoId,direction)=>{
-
-  try{
-
-    const {data:current,error}=await db
+window.moveTourPhoto = async (photoId, direction) => {
+  try {
+    const { data: current, error } = await db
       .from("tour_photos")
       .select("*")
-      .eq("id",photoId)
+      .eq("id", photoId)
       .single();
 
-    if(error) throw error;
+    if (error) throw error;
 
-    const photos=await getTourPhotos(current.tour_id);
-    const index=photos.findIndex(p=>p.id===photoId);
-    const otherIndex=direction==="up"?index-1:index+1;
+    const photos = await getTourPhotos(current.tour_id);
+    const index = photos.findIndex(p => p.id === photoId);
 
-    if(otherIndex<0 || otherIndex>=photos.length) return;
+    const otherIndex = direction === "up" ? index - 1 : index + 1;
 
-    const first=photos[index];
-    const second=photos[otherIndex];
+    if (otherIndex < 0 || otherIndex >= photos.length) return;
 
-    const firstOrder=first.sort_order;
-    const secondOrder=second.sort_order;
+    const first = photos[index];
+    const second = photos[otherIndex];
 
-    const {error:firstError}=await db
+    const firstOrder = first.sort_order;
+    const secondOrder = second.sort_order;
+
+    const { error: firstError } = await db
       .from("tour_photos")
-      .update({sort_order:secondOrder})
-      .eq("id",first.id);
+      .update({ sort_order: secondOrder })
+      .eq("id", first.id);
 
-    if(firstError) throw firstError;
+    if (firstError) throw firstError;
 
-    const {error:secondError}=await db
+    const { error: secondError } = await db
       .from("tour_photos")
-      .update({sort_order:firstOrder})
-      .eq("id",second.id);
+      .update({ sort_order: firstOrder })
+      .eq("id", second.id);
 
-    if(secondError) throw secondError;
+    if (secondError) throw secondError;
 
     await renderExistingPhotos(current.tour_id);
 
-  }catch(error){
-
-    alert("Не удалось изменить порядок: "+error.message);
-
+  } catch (error) {
+    alert("Не удалось изменить порядок: " + error.message);
   }
 };
 
 
 // ЗАГРУЗКА НОВЫХ ФОТОГРАФИЙ
 
-async function uploadTourPhotos(tourId,files){
+async function uploadTourPhotos(tourId, files) {
+  const existing = await getTourPhotos(tourId);
 
-  const existing=await getTourPhotos(tourId);
-  let nextOrder=existing.length
-    ? Math.max(...existing.map(p=>Number(p.sort_order)||0))+1
+  let nextOrder = existing.length
+    ? Math.max(...existing.map(p => Number(p.sort_order) || 0)) + 1
     : 0;
 
-  for(const file of files){
+  for (const file of files) {
+    if (!file.type.startsWith("image/")) continue;
 
-    if(!file.type.startsWith("image/")) continue;
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const path = tourId + "/" + Date.now() + "_" + nextOrder + "_" + safeName;
 
-    const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-    const path=tourId+"/"+Date.now()+"_"+nextOrder+"_"+safeName;
-
-    const {error:uploadError}=await db.storage
+    const { error: uploadError } = await db.storage
       .from("travel-photos")
-      .upload(path,file);
+      .upload(path, file);
 
-    if(uploadError) throw uploadError;
+    if (uploadError) throw uploadError;
 
-    const {error:photoError}=await db
+    const { error: photoError } = await db
       .from("tour_photos")
       .insert({
-        tour_id:tourId,
-        file_path:path,
-        sort_order:nextOrder
+        tour_id: tourId,
+        file_path: path,
+        sort_order: nextOrder
       });
 
-    if(photoError) throw photoError;
+    if (photoError) throw photoError;
 
     nextOrder++;
   }
@@ -687,63 +717,62 @@ async function uploadTourPhotos(tourId,files){
 
 // СОЗДАНИЕ И РЕДАКТИРОВАНИЕ ПУТЕШЕСТВИЯ
 
-$("tour-form").onsubmit=async event=>{
-
+$("tour-form").onsubmit = async event => {
   event.preventDefault();
 
-  const button=$("tour-submit");
-  button.disabled=true;
+  const button = $("tour-submit");
+  button.disabled = true;
 
-  const editId=$("tour-edit-id").value;
+  const editId = $("tour-edit-id").value;
 
   message(
     "tour-message",
-    editId?"Сохраняем изменения...":"Сохраняем путешествие..."
+    editId ? "Сохраняем изменения..." : "Сохраняем путешествие..."
   );
 
-  try{
-
-    const tour={
-      title:$("tour-title").value.trim(),
-      category:$("tour-category").value,
-      tour_type:$("tour-type").value,
-      description:$("tour-description").value,
-      start_date:$("tour-start").value||null,
-      end_date:$("tour-end").value||null,
-      price:$("tour-price").value,
-      interesting_fact:$("tour-fact").value,
-      telegram_url:$("tour-telegram").value,
-      status:"published"
+  try {
+    const tour = {
+      title: $("tour-title").value.trim(),
+      category: $("tour-category").value,
+      tour_type: $("tour-type").value,
+      description: $("tour-description").value,
+      start_date: $("tour-start").value || null,
+      end_date: $("tour-end").value || null,
+      price: $("tour-price").value.trim(),
+      telegram_url: $("tour-telegram").value.trim() || DEFAULT_TELEGRAM
     };
 
-    let tourId=editId;
+    let tourId = editId;
 
-    if(editId){
-
-      const {error}=await db
+    if (editId) {
+      // При редактировании сохраняем текущий статус тура.
+      const { error } = await db
         .from("tours")
         .update(tour)
-        .eq("id",editId);
+        .eq("id", editId);
 
-      if(error) throw error;
+      if (error) throw error;
 
-    }else{
-
-      const {data,error}=await db
+    } else {
+      // Новый тур сразу публикуется.
+      const { data, error } = await db
         .from("tours")
-        .insert(tour)
+        .insert({
+          ...tour,
+          status: "published"
+        })
         .select()
         .single();
 
-      if(error) throw error;
+      if (error) throw error;
 
-      tourId=data.id;
+      tourId = data.id;
     }
 
-    const files=[...$("tour-photos").files];
+    const files = [...$("tour-photos").files];
 
-    if(files.length){
-      await uploadTourPhotos(tourId,files);
+    if (files.length) {
+      await uploadTourPhotos(tourId, files);
     }
 
     resetTourForm();
@@ -751,175 +780,164 @@ $("tour-form").onsubmit=async event=>{
     message(
       "tour-message",
       editId
-        ?"Изменения путешествия сохранены!"
-        :"Путешествие сохранено!"
+        ? "Изменения путешествия сохранены!"
+        : "Путешествие добавлено!"
     );
 
     await loadTours();
 
-  }catch(error){
+  } catch (error) {
+    message("tour-message", "Ошибка: " + error.message, true);
 
-    message("tour-message","Ошибка: "+error.message,true);
-
-  }finally{
-
-    button.disabled=false;
-
+  } finally {
+    button.disabled = false;
   }
 };
 
 
 // СПИСОК ПУТЕШЕСТВИЙ
 
-async function loadTours(){
-
-  const {data,error}=await db
+async function loadTours() {
+  const { data, error } = await db
     .from("tours")
     .select("*")
-    .order("created_at",{ascending:false});
+    .order("created_at", { ascending: false });
 
-  if(error){
-    $("tour-list").textContent=error.message;
+  if (error) {
+    $("tour-list").textContent = error.message;
     return;
   }
 
-  if(!data.length){
-    $("tour-list").innerHTML='<div class="empty">Путешествий пока нет.</div>';
+  if (!data || !data.length) {
+    $("tour-list").innerHTML =
+      '<div class="empty">Путешествий пока нет.</div>';
     return;
   }
 
-  $("tour-list").innerHTML=data.map(t=>`
+  $("tour-list").innerHTML = data.map(t => `
     <div class="item">
       <div>
         <strong>${escapeHTML(t.title)}</strong>
         <p>
-          ${t.tour_type==="past"?"Прошедшее":"Предстоящее"}
+          ${t.tour_type === "past" ? "Прошедшее" : "Предстоящее"}
           ·
           ${escapeHTML(categoryName(t.category))}
           ·
-          ${t.status==="published"?"Опубликовано":"Черновик"}
+          ${t.status === "published" ? "Опубликовано" : "Черновик"}
         </p>
       </div>
 
       <div class="item-actions">
-
         <button onclick="editTour('${t.id}')">
           Редактировать
         </button>
 
-        <button class="publish" onclick="toggleTour('${t.id}','${t.status}')">
-          ${t.status==="published"?"Скрыть":"Опубликовать"}
+        <button
+          class="publish"
+          onclick="toggleTour('${t.id}','${t.status}')"
+        >
+          ${t.status === "published" ? "Скрыть" : "Опубликовать"}
         </button>
 
         <button class="delete" onclick="deleteTour('${t.id}')">
           Удалить
         </button>
-
       </div>
     </div>
   `).join("");
 }
 
 
-// ЗАГРУЗКА ТУРА В ФОРМУ ДЛЯ РЕДАКТИРОВАНИЯ
+// РЕДАКТИРОВАНИЕ ПУТЕШЕСТВИЯ
 
-window.editTour=async id=>{
-
-  try{
-
-    const {data:tour,error}=await db
+window.editTour = async id => {
+  try {
+    const { data: tour, error } = await db
       .from("tours")
       .select("*")
-      .eq("id",id)
+      .eq("id", id)
       .single();
 
-    if(error) throw error;
+    if (error) throw error;
 
-    $("tour-edit-id").value=tour.id;
-    $("tour-title").value=tour.title||"";
-    $("tour-category").value=tour.category||"women";
-    $("tour-type").value=tour.tour_type||"upcoming";
-    $("tour-description").value=tour.description||"";
-    $("tour-start").value=tour.start_date||"";
-    $("tour-end").value=tour.end_date||"";
-    $("tour-price").value=tour.price||"";
-    $("tour-fact").value=tour.interesting_fact||"";
-    $("tour-telegram").value=tour.telegram_url||"";
+    $("tour-edit-id").value = tour.id;
+    $("tour-title").value = tour.title || "";
+    $("tour-category").value = tour.category || "women";
+    $("tour-type").value = tour.tour_type || "upcoming";
+    $("tour-description").value = tour.description || "";
+    $("tour-start").value = tour.start_date || "";
+    $("tour-end").value = tour.end_date || "";
+    $("tour-price").value = tour.price || "";
+    $("tour-telegram").value = tour.telegram_url || "";
 
-    $("tour-submit").textContent="Сохранить изменения";
-    $("tour-cancel").style.display="inline-block";
+    $("tour-submit").textContent = "Сохранить изменения";
+    $("tour-cancel").style.display = "inline-block";
 
     await renderExistingPhotos(id);
 
     $("tour-form").scrollIntoView({
-      behavior:"smooth",
-      block:"start"
+      behavior: "smooth",
+      block: "start"
     });
 
-    message("tour-message","Редактирование путешествия.");
+    message("tour-message", "Редактирование путешествия.");
 
-  }catch(error){
-
-    alert("Не удалось открыть путешествие: "+error.message);
-
+  } catch (error) {
+    alert("Не удалось открыть путешествие: " + error.message);
   }
 };
 
 
-// ПУБЛИКАЦИЯ ПУТЕШЕСТВИЙ
+// ПУБЛИКАЦИЯ И СКРЫТИЕ ПУТЕШЕСТВИЙ
 
-window.toggleTour=async(id,status)=>{
-
-  const {error}=await db
+window.toggleTour = async (id, status) => {
+  const { error } = await db
     .from("tours")
     .update({
-      status:status==="published"?"draft":"published"
+      status: status === "published" ? "draft" : "published"
     })
-    .eq("id",id);
+    .eq("id", id);
 
-  if(error){
+  if (error) {
     alert(error.message);
     return;
   }
 
-  loadTours();
+  await loadTours();
 };
 
 
-// УДАЛЕНИЕ ПУТЕШЕСТВИЙ И ФОТОГРАФИЙ
+// УДАЛЕНИЕ ПУТЕШЕСТВИЯ
 
-window.deleteTour=async id=>{
+window.deleteTour = async id => {
+  if (!confirm("Удалить путешествие и все связанные фотографии?")) return;
 
-  if(!confirm("Удалить путешествие и все связанные фотографии?")) return;
+  try {
+    const photos = await getTourPhotos(id);
 
-  try{
-
-    const photos=await getTourPhotos(id);
-
-    if(photos.length){
-
-      const {error:storageError}=await db.storage
+    if (photos.length) {
+      const { error: storageError } = await db.storage
         .from("travel-photos")
-        .remove(photos.map(p=>p.file_path));
+        .remove(photos.map(p => p.file_path));
 
-      if(storageError) throw storageError;
+      if (storageError) throw storageError;
 
-      const {error:photosDeleteError}=await db
+      const { error: photosDeleteError } = await db
         .from("tour_photos")
         .delete()
-        .eq("tour_id",id);
+        .eq("tour_id", id);
 
-      if(photosDeleteError) throw photosDeleteError;
+      if (photosDeleteError) throw photosDeleteError;
     }
 
-    const {error}=await db
+    const { error } = await db
       .from("tours")
       .delete()
-      .eq("id",id);
+      .eq("id", id);
 
-    if(error) throw error;
+    if (error) throw error;
 
-    if($("tour-edit-id").value===id){
+    if ($("tour-edit-id").value === id) {
       resetTourForm();
     }
 
@@ -927,144 +945,135 @@ window.deleteTour=async id=>{
 
     alert("Путешествие и его фотографии удалены.");
 
-  }catch(error){
-
-    alert("Не удалось удалить путешествие: "+error.message);
-
+  } catch (error) {
+    alert("Не удалось удалить путешествие: " + error.message);
   }
 };
 
 
-// СОЗДАНИЕ И РЕДАКТИРОВАНИЕ СОВЕТОВ
+// СОВЕТЫ: СОЗДАНИЕ И РЕДАКТИРОВАНИЕ
 
-$("tip-form").onsubmit=async event=>{
-
+$("tip-form").onsubmit = async event => {
   event.preventDefault();
 
-  const button=$("tip-submit");
-  button.disabled=true;
+  const button = $("tip-submit");
+  button.disabled = true;
 
-  const editId=$("tip-edit-id").value;
+  const editId = $("tip-edit-id").value;
 
-  const tip={
-    category:$("tip-category").value,
-    title:$("tip-title").value.trim(),
-    content:$("tip-content").value
+  const tip = {
+    category: $("tip-category").value,
+    title: $("tip-title").value.trim(),
+    content: $("tip-content").value
   };
 
-  try{
-
+  try {
     let result;
 
-    if(editId){
-
-      result=await db
+    if (editId) {
+      result = await db
         .from("tips")
         .update(tip)
-        .eq("id",editId);
+        .eq("id", editId);
 
-    }else{
-
-      result=await db
+    } else {
+      result = await db
         .from("tips")
         .insert({
           ...tip,
-          status:"published"
+          status: "published"
         });
     }
 
-    if(result.error) throw result.error;
+    if (result.error) throw result.error;
 
     $("tip-form").reset();
-    $("tip-edit-id").value="";
-    $("tip-submit").textContent="Сохранить совет";
-    $("tip-cancel").style.display="none";
+    $("tip-edit-id").value = "";
+    $("tip-submit").textContent = "Сохранить совет";
+    $("tip-cancel").style.display = "none";
 
     message(
       "tip-message",
-      editId?"Изменения сохранены!":"Совет добавлен!"
+      editId ? "Изменения сохранены!" : "Совет добавлен!"
     );
 
-    loadTips();
+    await loadTips();
 
-  }catch(error){
+  } catch (error) {
+    message("tip-message", "Ошибка: " + error.message, true);
 
-    message("tip-message","Ошибка: "+error.message,true);
-
-  }finally{
-
-    button.disabled=false;
-
+  } finally {
+    button.disabled = false;
   }
 };
 
 
 // ОТМЕНА РЕДАКТИРОВАНИЯ СОВЕТА
 
-$("tip-cancel").onclick=()=>{
-
+$("tip-cancel").onclick = () => {
   $("tip-form").reset();
-  $("tip-edit-id").value="";
-  $("tip-submit").textContent="Сохранить совет";
-  $("tip-cancel").style.display="none";
+  $("tip-edit-id").value = "";
+  $("tip-submit").textContent = "Сохранить совет";
+  $("tip-cancel").style.display = "none";
 
-  message("tip-message","Редактирование отменено.");
+  message("tip-message", "Редактирование отменено.");
 };
 
 
 // СПИСОК СОВЕТОВ
 
-async function loadTips(){
-
-  const {data,error}=await db
+async function loadTips() {
+  const { data, error } = await db
     .from("tips")
     .select("*")
-    .order("created_at",{ascending:false});
+    .order("created_at", { ascending: false });
 
-  if(error){
-    $("tip-list").textContent=error.message;
+  if (error) {
+    $("tip-list").textContent = error.message;
     return;
   }
 
-  if(!data.length){
-    $("tip-list").innerHTML='<div class="empty">Советов пока нет.</div>';
+  if (!data || !data.length) {
+    $("tip-list").innerHTML =
+      '<div class="empty">Советов пока нет.</div>';
     return;
   }
 
-  const categories={
-    preparation:"Подготовка",
-    road:"Дорога",
-    accommodation:"Проживание",
-    safety:"Безопасность",
-    family:"Дети и компания",
-    anastasia:"Советы Анастасии"
+  const categories = {
+    preparation: "Подготовка",
+    road: "Дорога",
+    accommodation: "Проживание",
+    safety: "Безопасность",
+    family: "Дети и компания",
+    anastasia: "Советы Анастасии"
   };
 
-  $("tip-list").innerHTML=data.map(t=>`
+  $("tip-list").innerHTML = data.map(t => `
     <div class="item">
       <div>
         <strong>${escapeHTML(t.title)}</strong>
         <p>
-          ${categories[t.category]||escapeHTML(t.category)}
+          ${escapeHTML(categories[t.category] || t.category)}
           ·
-          ${t.status==="published"?"Опубликован":"Скрыт или черновик"}
+          ${t.status === "published" ? "Опубликован" : "Скрыт или черновик"}
         </p>
       </div>
 
       <div class="item-actions">
-
         <button onclick="editTip('${t.id}')">
           Редактировать
         </button>
 
-        <button class="publish" onclick="toggleTip('${t.id}','${t.status}')">
-          ${t.status==="published"?"Скрыть":"Опубликовать"}
+        <button
+          class="publish"
+          onclick="toggleTip('${t.id}','${t.status}')"
+        >
+          ${t.status === "published" ? "Скрыть" : "Опубликовать"}
         </button>
 
         <button class="delete" onclick="deleteTip('${t.id}')">
           Удалить
         </button>
-
       </div>
     </div>
   `).join("");
@@ -1073,169 +1082,167 @@ async function loadTips(){
 
 // РЕДАКТИРОВАНИЕ СОВЕТА
 
-window.editTip=async id=>{
-
-  const {data,error}=await db
+window.editTip = async id => {
+  const { data, error } = await db
     .from("tips")
     .select("*")
-    .eq("id",id)
+    .eq("id", id)
     .single();
 
-  if(error){
+  if (error) {
     alert(error.message);
     return;
   }
 
-  $("tip-edit-id").value=data.id;
-  $("tip-category").value=data.category;
-  $("tip-title").value=data.title;
-  $("tip-content").value=data.content;
+  $("tip-edit-id").value = data.id;
+  $("tip-category").value = data.category;
+  $("tip-title").value = data.title;
+  $("tip-content").value = data.content;
 
-  $("tip-submit").textContent="Сохранить изменения";
-  $("tip-cancel").style.display="inline-block";
+  $("tip-submit").textContent = "Сохранить изменения";
+  $("tip-cancel").style.display = "inline-block";
 
   $("tip-form").scrollIntoView({
-    behavior:"smooth",
-    block:"start"
+    behavior: "smooth",
+    block: "start"
   });
 };
 
 
 // ПУБЛИКАЦИЯ И СКРЫТИЕ СОВЕТОВ
 
-window.toggleTip=async(id,status)=>{
-
-  const {error}=await db
+window.toggleTip = async (id, status) => {
+  const { error } = await db
     .from("tips")
     .update({
-      status:status==="published"?"draft":"published"
+      status: status === "published" ? "draft" : "published"
     })
-    .eq("id",id);
+    .eq("id", id);
 
-  if(error){
+  if (error) {
     alert(error.message);
     return;
   }
 
-  loadTips();
+  await loadTips();
 };
 
 
-// УДАЛЕНИЕ СОВЕТОВ
+// УДАЛЕНИЕ СОВЕТА
 
-window.deleteTip=async id=>{
+window.deleteTip = async id => {
+  if (!confirm("Удалить этот совет навсегда?")) return;
 
-  if(!confirm("Удалить этот совет навсегда?")) return;
-
-  const {error}=await db
+  const { error } = await db
     .from("tips")
     .delete()
-    .eq("id",id);
+    .eq("id", id);
 
-  if(error){
+  if (error) {
     alert(error.message);
     return;
   }
 
-  loadTips();
+  await loadTips();
 };
 
 
 // СПИСОК ОТЗЫВОВ
 
-async function loadReviews(){
-
-  const {data,error}=await db
+async function loadReviews() {
+  const { data, error } = await db
     .from("reviews")
     .select("*")
-    .order("created_at",{ascending:false});
+    .order("created_at", { ascending: false });
 
-  if(error){
-    $("review-list").textContent=error.message;
+  if (error) {
+    $("review-list").textContent = error.message;
     return;
   }
 
-  if(!data.length){
-    $("review-list").innerHTML='<div class="empty">Отзывов пока нет.</div>';
+  if (!data || !data.length) {
+    $("review-list").innerHTML =
+      '<div class="empty">Отзывов пока нет.</div>';
     return;
   }
 
-  $("review-list").innerHTML=data.map(r=>`
-
+  $("review-list").innerHTML = data.map(r => `
     <div class="item">
-
       <div>
-        <strong>${escapeHTML(r.author_name)}</strong>
+        <strong>${escapeHTML(r.author_name || "Анонимно")}</strong>
 
         <p>${escapeHTML(r.content)}</p>
 
         <span class="status">
           ${
-            r.status==="pending"?"Ожидает проверки":
-            r.status==="published"?"Опубликован":
-            r.status==="hidden"?"Скрыт":
+            r.status === "pending" ? "Ожидает проверки" :
+            r.status === "published" ? "Опубликован" :
+            r.status === "hidden" ? "Скрыт" :
             "Неизвестный статус"
           }
         </span>
       </div>
 
       <div class="item-actions">
-
-        <button class="publish" onclick="reviewStatus('${r.id}','published')">
+        <button
+          class="publish"
+          onclick="reviewStatus('${r.id}','published')"
+        >
           Опубликовать
         </button>
 
-        <button class="logout" onclick="reviewStatus('${r.id}','hidden')">
+        <button
+          class="logout"
+          onclick="reviewStatus('${r.id}','hidden')"
+        >
           Скрыть
         </button>
 
-        <button class="delete" onclick="deleteReview('${r.id}')">
+        <button
+          class="delete"
+          onclick="deleteReview('${r.id}')"
+        >
           Удалить
         </button>
-
       </div>
-
     </div>
-
   `).join("");
 }
 
 
 // ИЗМЕНЕНИЕ СТАТУСА ОТЗЫВА
 
-window.reviewStatus=async(id,status)=>{
-
-  const {error}=await db
+window.reviewStatus = async (id, status) => {
+  const { error } = await db
     .from("reviews")
-    .update({status})
-    .eq("id",id);
+    .update({ status })
+    .eq("id", id);
 
-  if(error){
+  if (error) {
     alert(error.message);
     return;
   }
 
-  loadReviews();
+  await loadReviews();
 };
 
 
 // УДАЛЕНИЕ ОТЗЫВА
 
-window.deleteReview=async id=>{
+window.deleteReview = async id => {
+  if (!confirm("Удалить отзыв?")) return;
 
-  if(!confirm("Удалить отзыв?")) return;
-
-  const {error}=await db
+  const { error } = await db
     .from("reviews")
     .delete()
-    .eq("id",id);
+    .eq("id", id);
 
-  if(error){
+  if (error) {
     alert(error.message);
     return;
   }
 
-  loadReviews();
+  await loadReviews();
 };
 
 
