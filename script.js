@@ -1,7 +1,10 @@
 
 document.addEventListener("DOMContentLoaded", () => {
 
+  // ==========================================
   // ТЕКУЩИЙ ГОД
+  // ==========================================
+
   const yearElement = document.getElementById("current-year");
 
   if (yearElement) {
@@ -9,33 +12,45 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
 
+  // ==========================================
   // МОБИЛЬНОЕ МЕНЮ
+  // ==========================================
+
   const menuToggle = document.getElementById("menu-toggle");
   const navigation = document.getElementById("navigation");
 
   if (menuToggle && navigation) {
+
     menuToggle.addEventListener("click", () => {
       navigation.classList.toggle("active");
     });
 
     navigation.querySelectorAll("a").forEach(link => {
+
       link.addEventListener("click", () => {
         navigation.classList.remove("active");
       });
+
     });
+
   }
 
 
-  // ОТЗЫВЫ
+  // ==========================================
+  // НАСТРОЙКИ ОТЗЫВОВ
+  // ==========================================
+
   const reviewsContainer = document.getElementById("reviews-container");
   const reviewForm = document.getElementById("review-form");
-  const reviewName = document.getElementById("review-name");
   const reviewContent = document.getElementById("review-content");
   const reviewMessage = document.getElementById("review-message");
 
   const db = window.supabaseClient;
 
+
+  // Защита текста от HTML-вставок
   function escapeHTML(value) {
+
     return String(value ?? "").replace(/[&<>"']/g, char => ({
       "&": "&amp;",
       "<": "&lt;",
@@ -43,89 +58,183 @@ document.addEventListener("DOMContentLoaded", () => {
       '"': "&quot;",
       "'": "&#39;"
     })[char]);
+
   }
 
+
+  // ==========================================
   // ЗАГРУЗКА ОПУБЛИКОВАННЫХ ОТЗЫВОВ
+  // ==========================================
+
   async function loadReviews() {
-    if (!reviewsContainer || !db) return;
+
+    if (!reviewsContainer) return;
+
+    if (!db) {
+
+      reviewsContainer.innerHTML = `
+        <div class="reviews-empty">
+          Сейчас не удалось загрузить отзывы.
+        </div>
+      `;
+
+      console.error("Supabase не подключён.");
+      return;
+
+    }
 
     const { data: reviews, error } = await db
       .from("reviews")
-      .select("author_name, content, created_at")
+      .select("content, created_at")
       .eq("status", "published")
       .order("created_at", { ascending: false });
 
     if (error) {
+
       console.error("Ошибка загрузки отзывов:", error);
-      reviewsContainer.innerHTML =
-        '<div class="reviews-empty">Не удалось загрузить отзывы.</div>';
+
+      reviewsContainer.innerHTML = `
+        <div class="reviews-empty">
+          Не удалось загрузить отзывы.
+        </div>
+      `;
+
       return;
+
     }
 
-    if (!reviews.length) {
+    if (!reviews || reviews.length === 0) {
+
       reviewsContainer.innerHTML = `
         <div class="reviews-empty">
           Здесь появятся отзывы наших путешественников.
         </div>
       `;
+
       return;
+
     }
 
     reviewsContainer.innerHTML = reviews.map(review => `
+
       <article class="review-card">
-        <h3>${escapeHTML(review.author_name)}</h3>
+
         <p>${escapeHTML(review.content)}</p>
+
+        <span class="review-anonymous">
+          Анонимный отзыв
+        </span>
+
       </article>
+
     `).join("");
+
   }
 
+
+  // Загружаем отзывы при открытии страницы
   loadReviews();
 
 
-  // ОТПРАВКА НОВОГО ОТЗЫВА
+  // ==========================================
+  // ОТПРАВКА АНОНИМНОГО ОТЗЫВА
+  // ==========================================
+
   if (reviewForm) {
+
     reviewForm.addEventListener("submit", async event => {
+
       event.preventDefault();
 
       if (!db) {
-        reviewMessage.textContent = "Не удалось подключиться к базе данных.";
+
+        if (reviewMessage) {
+          reviewMessage.textContent =
+            "Не удалось подключиться к базе данных.";
+        }
+
         return;
+
       }
 
-      const name = reviewName.value.trim();
-      const content = reviewContent.value.trim();
+      const content = reviewContent
+        ? reviewContent.value.trim()
+        : "";
 
-      if (!name || !content) {
-        reviewMessage.textContent = "Заполните оба поля.";
+      if (!content) {
+
+        if (reviewMessage) {
+          reviewMessage.textContent =
+            "Пожалуйста, напишите текст отзыва.";
+        }
+
         return;
+
       }
 
-      const submitButton = reviewForm.querySelector('button[type="submit"]');
+      if (content.length > 2000) {
+
+        if (reviewMessage) {
+          reviewMessage.textContent =
+            "Отзыв не должен превышать 2000 символов.";
+        }
+
+        return;
+
+      }
+
+      const submitButton = reviewForm.querySelector(
+        'button[type="submit"]'
+      );
+
+      if (!submitButton) return;
+
       submitButton.disabled = true;
       submitButton.textContent = "Отправляем...";
 
-      const { error } = await db
-        .from("reviews")
-        .insert([{
-          author_name: name,
-          content: content,
-          status: "pending"
-        }]);
-
-      submitButton.disabled = false;
-      submitButton.textContent = "Отправить отзыв";
-
-      if (error) {
-        console.error("Ошибка отправки отзыва:", error);
-        reviewMessage.textContent =
-          "Не удалось отправить отзыв. Попробуйте позже.";
-        return;
+      if (reviewMessage) {
+        reviewMessage.textContent = "";
       }
 
-      reviewForm.reset();
-      reviewMessage.textContent =
-        "Спасибо! Отзыв отправлен и появится после проверки.";
+      try {
+
+        const { error } = await db
+          .from("reviews")
+          .insert([{
+            author_name: "Анонимно",
+            content: content,
+            status: "pending"
+          }]);
+
+        if (error) {
+          throw error;
+        }
+
+        reviewForm.reset();
+
+        if (reviewMessage) {
+          reviewMessage.textContent =
+            "Спасибо! Отзыв отправлен анонимно и появится после проверки.";
+        }
+
+      } catch (error) {
+
+        console.error("Ошибка отправки отзыва:", error);
+
+        if (reviewMessage) {
+          reviewMessage.textContent =
+            "Не удалось отправить отзыв. Попробуйте позже.";
+        }
+
+      } finally {
+
+        submitButton.disabled = false;
+        submitButton.textContent = "Отправить отзыв";
+
+      }
+
     });
+
   }
 
 });
