@@ -91,13 +91,13 @@
       margin: 0 0 18px;
     }
 
-    /* Даты и стоимость */
+    /* ДАТЫ И СТОИМОСТЬ */
 
     .tour-meta {
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .tour-meta-item {
@@ -120,16 +120,41 @@
       font-size: 15px;
     }
 
-    /* Описание */
+    /* РАСКРЫВАЮЩЕЕСЯ ОПИСАНИЕ */
+
+    .tour-description-block {
+      margin: 15px 0 20px;
+    }
 
     .tour-description {
       color: #71858e;
       line-height: 1.75;
       white-space: pre-line;
-      margin-bottom: 20px;
+      overflow-wrap: anywhere;
+      margin: 0;
     }
 
-    /* Карусель фотографий */
+    .tour-description-toggle {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: #527d91;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color .2s;
+    }
+
+    .tour-description-toggle:hover {
+      background: transparent;
+      color: #456b80;
+      text-decoration: underline;
+    }
+
+    /* КАРУСЕЛЬ ФОТОГРАФИЙ */
 
     .tour-gallery-wrap {
       position: relative;
@@ -208,7 +233,7 @@
       font-size: 13px;
     }
 
-    /* Кнопка бронирования */
+    /* БРОНИРОВАНИЕ */
 
     .tour-booking {
       display: inline-block;
@@ -306,7 +331,6 @@
     </div>
   </main>
 
-  <!-- SUPABASE -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js"></script>
 
@@ -325,27 +349,23 @@
       })[char]);
     }
 
-    // Формат даты: ДД.ММ.ГГГГ
     function formatDate(date) {
       if (!date) return "";
 
       const value = String(date).slice(0, 10);
       const parts = value.split("-");
 
-      if (parts.length !== 3) {
-        return escapeText(date);
-      }
+      if (parts.length !== 3) return escapeText(date);
 
       const [year, month, day] = parts;
 
-      if (!year || !month || !day) {
-        return escapeText(date);
-      }
+      if (!year || !month || !day) return escapeText(date);
 
       return `${day}.${month}.${year}`;
     }
 
-    // Перелистывание фотографий по одной
+    // Перелистывание фотографий
+
     function moveGallery(button, direction) {
       const wrap = button.closest(".tour-gallery-wrap");
       const gallery = wrap.querySelector(".tour-gallery");
@@ -356,7 +376,8 @@
       });
     }
 
-    // Обновление счётчика фотографий
+    // Счётчик фотографий
+
     function updateGalleryCounter(gallery) {
       const wrap = gallery.closest(".tour-gallery-wrap");
       const counter = wrap.querySelector(".gallery-counter");
@@ -371,8 +392,31 @@
       counter.textContent = `${Math.min(current, total)} / ${total}`;
     }
 
-    async function showUpcomingTours() {
+    // Раскрытие и сворачивание описания
 
+    function toggleDescription(button) {
+      const description = button.previousElementSibling;
+      const expanded = button.dataset.expanded === "true";
+
+      if (expanded) {
+        description.style.display = "-webkit-box";
+        description.style.webkitBoxOrient = "vertical";
+        description.style.webkitLineClamp = "4";
+        description.style.overflow = "hidden";
+
+        button.textContent = "Читать описание";
+        button.dataset.expanded = "false";
+      } else {
+        description.style.display = "block";
+        description.style.webkitLineClamp = "unset";
+        description.style.overflow = "visible";
+
+        button.textContent = "Свернуть описание";
+        button.dataset.expanded = "true";
+      }
+    }
+
+    async function showUpcomingTours() {
       if (!db) {
         console.error("Supabase не подключён.");
         return;
@@ -397,7 +441,6 @@
 
       if (!tours || tours.length === 0) return;
 
-      // Загружаем фотографии
       const tourIds = tours.map(tour => tour.id);
 
       const { data: photos, error: photosError } = await db
@@ -410,11 +453,9 @@
         console.error("Ошибка загрузки фотографий:", photosError);
       }
 
-      // Группируем фотографии по путешествиям
       const photosByTour = {};
 
       for (const photo of (photos || [])) {
-
         if (!photosByTour[photo.tour_id]) {
           photosByTour[photo.tour_id] = [];
         }
@@ -429,9 +470,7 @@
         });
       }
 
-      // Отображаем путешествия
       for (const [category, container] of Object.entries(categories)) {
-
         if (!container) continue;
 
         const categoryTours = tours.filter(
@@ -444,7 +483,6 @@
           <div class="tour-list">
 
             ${categoryTours.map(tour => {
-
               const tourPhotos = photosByTour[tour.id] || [];
 
               const bookingLink = tour.telegram_url || BOOKING_LINK;
@@ -454,20 +492,19 @@
                 tour.end_date ? formatDate(tour.end_date) : ""
               ].filter(Boolean).join(" — ");
 
+              const description = String(tour.description || "").trim();
+
               return `
                 <article class="tour-card">
 
                   <h3>${escapeText(tour.title)}</h3>
 
-                  <!-- ДАТЫ И СТОИМОСТЬ -->
                   <div class="tour-meta">
 
                     ${dateText ? `
                       <div class="tour-meta-item">
                         <span class="tour-meta-label">Даты путешествия</span>
-                        <span class="tour-meta-value">
-                          ${dateText}
-                        </span>
+                        <span class="tour-meta-value">${dateText}</span>
                       </div>
                     ` : ""}
 
@@ -482,14 +519,29 @@
 
                   </div>
 
-                  <!-- ОПИСАНИЕ -->
-                  ${tour.description ? `
-                    <div class="tour-description">
-                      ${escapeText(tour.description)}
+                  ${description ? `
+                    <div class="tour-description-block">
+                      <p
+                        class="tour-description"
+                        style="
+                          display:-webkit-box;
+                          -webkit-box-orient:vertical;
+                          -webkit-line-clamp:4;
+                          overflow:hidden;
+                        "
+                      >${escapeText(description)}</p>
+
+                      <button
+                        type="button"
+                        class="tour-description-toggle"
+                        data-expanded="false"
+                        onclick="toggleDescription(this)"
+                      >
+                        Читать описание
+                      </button>
                     </div>
                   ` : ""}
 
-                  <!-- ФОТОГРАФИИ -->
                   ${tourPhotos.length ? `
                     <div class="tour-gallery-wrap">
 
@@ -529,7 +581,6 @@
                     </div>
                   ` : ""}
 
-                  <!-- БРОНИРОВАНИЕ -->
                   <a
                     class="tour-booking"
                     href="${escapeText(bookingLink)}"
@@ -541,7 +592,6 @@
 
                 </article>
               `;
-
             }).join("")}
 
           </div>
